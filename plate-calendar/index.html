@@ -3,17 +3,28 @@
 <title>펜토미노 달력</title>
 <meta name="claude:search" content="펜토미노 달력 퍼즐 웹게임. 월·일·요일 세 칸만 남기고 펜토미노 조각 10개로 9×6 달력 보드를 모두 덮는다. 드래그, 회전, 뒤집기로 조작하고 목표는 항상 오늘 날짜이며 난이도, 힌트, 완료 기록을 제공한다. 한국어와 영어를 지원한다. Pentomino calendar puzzle in Korean and English, puzzle-a-day, daily date puzzle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<meta name="theme-color" content="#15616d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="펜토미노 달력">
 <style>
+/* 게임에 쓰는 글자만 담은 글꼴. 문구를 바꾸면 tools/build.py로 다시 만든다 */
+@font-face{font-family:"PC Title";src:url(fonts/title-latin.woff2) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"PC Title";src:url(fonts/title-ko.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"PC Text";font-weight:400;src:url(fonts/text-latin.woff2) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"PC Text";font-weight:400;src:url(fonts/text-ko.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"PC Text";font-weight:600;src:url(fonts/bold-latin.woff2) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"PC Text";font-weight:600;src:url(fonts/bold-ko.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#15616d,#082a30);--deep:light-dark(#0c434c,#041a1e);--ink:#f7fbfa;--soft:light-dark(#c5e2e2,#a5c8c9);--line:light-dark(#3d8590,#1d4f57);--paper:light-dark(#fffdf5,#e9e6da);--text:#17363b;--sun:#ffd23f;--red:#cf2f2f;--blue:#1f5fd0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PC Text","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
 main{max-width:1120px;margin:auto;padding:18px 16px 40px;display:grid;gap:22px 40px;justify-content:center;grid-template-columns:minmax(0,660px)}
 @media(min-width:960px){main{grid-template-columns:minmax(0,var(--w,640px)) 320px}}
 #play{width:100%;max-width:max(330px,calc((100dvh - 250px)/1.02));margin-inline:auto}
 @media(min-width:960px){main{--w:max(330px,min(660px,calc((100dvh - 250px)/1.02)))}}
-h1,h2,.do{font-family:"Do Hyeon","IBM Plex Sans KR","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1,h2,.do{font-family:"PC Title","PC Text","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
 h1{font-size:20px;color:var(--soft)}h2{font-size:22px;margin-bottom:10px}
 header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 12px;margin-bottom:10px}
 #goal{font-size:clamp(32px,8.6vw,46px);display:flex;gap:.24em;white-space:nowrap}
@@ -26,7 +37,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap
 #board,#tray{touch-action:none}
 #frame{background:var(--deep);border-radius:14px;padding:clamp(6px,1.4vw,12px);box-shadow:0 10px 0 -2px #0003}
 #board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));background:var(--paper);border-radius:5px;overflow:hidden;container-type:inline-size}
-#board div{aspect-ratio:1;display:grid;place-items:center;color:var(--text);font:400 5.3cqw/1 "Do Hyeon","IBM Plex Sans KR","Noto Sans KR",sans-serif;box-shadow:inset 0 0 0 .5px #17363b26}
+#board div{aspect-ratio:1;display:grid;place-items:center;color:var(--text);font:400 5.3cqw/1 "PC Title","PC Text","Noto Sans KR",sans-serif;box-shadow:inset 0 0 0 .5px #17363b26}
 #board .m{font-size:4.1cqw;color:#0b7a75}#board .w{font-size:4.6cqw}:root[lang=en] #goal{font-size:clamp(27px,7.4vw,46px)}:root[lang=en] #board :is(.m,.w){font-size:3.9cqw}#board .sun{color:var(--red)}#board .sat{color:var(--blue)}#board .x{background:var(--deep);box-shadow:none}
 #board .t{background:var(--sun);color:#17363b}
 #tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px}
@@ -49,12 +60,13 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap
 aside{display:grid;gap:26px;align-content:start}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.b small{display:block;font-weight:400;font-size:13px}
 .snd{width:100%;margin-top:10px}
+#ios{margin:8px 0 0;font-size:15px;line-height:1.5}
 #rec{margin:12px 0 0;font-size:14px;color:var(--soft);cursor:default;user-select:none}
 #rec span{display:flex;gap:3px;margin-top:6px}#rec i{flex:0 0 6px;height:6px;border-radius:50%;background:var(--line)}#rec .on{background:var(--sun)}
 #how{display:grid;gap:8px}#how div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}#how svg{display:block;width:120px;height:66px;background:var(--deep);border-radius:10px}#how b{display:block;font-size:17px;line-height:1.3}#how span{display:block;font-size:15px;line-height:1.4;color:var(--soft)}#note{margin:12px 0 0;font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-rot" viewBox="0 0 24 24"><path d="M19.6 13.5A7.8 7.8 0 1 1 17.8 6.6L20 8.8M20 4v4.8h-4.8"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h10a5 5 0 0 1 0 10H9"/></symbol><symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21.5h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0 0 12 3z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6V3.5h6V6M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/></symbol><symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"/></symbol><symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16.2 9.7l4.6 4.6M20.8 9.7l-4.6 4.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.3 12h17.4M12 3c3.6 3.5 3.6 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol><symbol id="i-lv0" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600" opacity=".3"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv1" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv2" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-rot" viewBox="0 0 24 24"><path d="M19.6 13.5A7.8 7.8 0 1 1 17.8 6.6L20 8.8M20 4v4.8h-4.8"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h10a5 5 0 0 1 0 10H9"/></symbol><symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21.5h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0 0 12 3z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6V3.5h6V6M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/></symbol><symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"/></symbol><symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16.2 9.7l4.6 4.6M20.8 9.7l-4.6 4.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-inst" viewBox="0 0 24 24"><path d="M12 3.500v10.500M7.800 10l4.200 4.200 4.200-4.200M4.500 16v4.500h15V16"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.3 12h17.4M12 3c3.6 3.5 3.6 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol><symbol id="i-lv0" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600" opacity=".3"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv1" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv2" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600"/></symbol></svg>
 <main>
 <section id="play">
 <header><h1 data-t="h1">펜토미노 달력</h1><button id="lang" lang="en"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>English</span></button><div id="goal" class="do"></div><div id="time" class="do">0:00</div></header>
@@ -67,7 +79,7 @@ aside{display:grid;gap:26px;align-content:start}
 <p id="msg" role="status" aria-live="polite"></p>
 </section>
 <aside>
-<section><h2 data-t="level">난이도</h2><div class="seg" id="lv"></div><button class="b snd" id="snd" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-on"/></svg><span></span></button><p id="rec"></p></section>
+<section><h2 data-t="level">난이도</h2><div class="seg" id="lv"></div><button class="b snd" id="snd" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-on"/></svg><span></span></button><button class="b snd" id="inst" hidden><svg class="i" aria-hidden="true"><use href="#i-inst"/></svg><span data-t="inst"></span></button><p id="ios" data-t="ios" hidden></p><p id="rec"></p></section>
 <section><h2 data-t="rules">하는 방법</h2><div id="how"></div><p id="note" data-t="note"></p></section>
 </aside>
 </main>
@@ -83,7 +95,7 @@ const BLOCK=53;
 const COARSE=matchMedia("(pointer:coarse)").matches;
 const TX={
 ko:{title:"펜토미노 달력",h1:"펜토미노 달력",win:"퍼즐 완료",rot:"회전",undo:"되돌리기",hint:"힌트",reset:"초기화",level:"난이도",rules:"하는 방법",
- lv:["쉬움","보통","어려움"],pre:n=>n?n+"개 배치":"배치 없음",on:"소리 켜짐",off:"소리 꺼짐",again:"다시 풀기",late:"오늘의 문제 풀기",other:"English",
+ lv:["쉬움","보통","어려움"],pre:n=>n?n+"개 배치":"배치 없음",on:"소리 켜짐",off:"소리 꺼짐",inst:"앱 설치",ios:"Safari의 공유 버튼을 누르고 \"홈 화면에 추가\"를 선택하세요.",again:"다시 풀기",late:"오늘의 문제 풀기",other:"English",
  play:"게임",goal:"목표 날짜",time:"경과 시간",board:"9열 6행 달력 보드",tray:"조각 보관함",
  mon:m=>m+1+"월",day:d=>d+"일",wd:w=>"일월화수목금토"[w]+"요일",bm:m=>m+1+"월",bw:w=>"일월화수목금토"[w],blank:"빈칸",
  rec:(m,n)=>`${m+1}월 완료 ${n}일`,res:(l,t,h)=>`${l} 난이도, 시간 ${t}, 힌트 ${h}회`,
@@ -97,7 +109,7 @@ ko:{title:"펜토미노 달력",h1:"펜토미노 달력",win:"퍼즐 완료",rot
  hinted:(p,n)=>`${p} 조각을 놓았습니다. 남은 조각 ${n}개.`,none:()=>"보드에 놓은 조각이 없습니다.",cleared:()=>"놓은 조각을 모두 보관함으로 옮겼습니다. 되돌리기로 취소할 수 있습니다.",newday:()=>"날짜가 바뀌어 오늘의 문제를 불러왔습니다.",
  how:[["목표","노란색 세 칸만 남기고 모두 덮기"],["놓기","조각을 끌어서 보드에 놓기"],["회전",COARSE?"조각 누르기":"조각 클릭"],["뒤집기",COARSE?"조각을 옆이나 위아래로 스와이프":"조각을 누른 채 짧고 빠르게 밀기"],COARSE?["빼기","조각을 보드 밖으로 끌기"]:["빼기·넣기","조각 오른쪽 클릭"]],note:"점이 있는 조각은 고정입니다. 매일 새 문제가 나옵니다."},
 en:{title:"Pentomino Calendar",h1:"Pentomino Calendar",win:"Puzzle complete",rot:"Rotate",undo:"Undo",hint:"Hint",reset:"Reset",level:"Difficulty",rules:"How to play",
- lv:["Easy","Normal","Hard"],pre:n=>n+" placed",on:"Sound on",off:"Sound off",again:"Play again",late:"Play today's puzzle",other:"한국어",
+ lv:["Easy","Normal","Hard"],pre:n=>n+" placed",on:"Sound on",off:"Sound off",inst:"Install app",ios:"In Safari, tap the Share button, then choose \"Add to Home Screen\".",again:"Play again",late:"Play today's puzzle",other:"한국어",
  play:"Game",goal:"Target date",time:"Elapsed time",board:"Calendar board, 9 columns by 6 rows",tray:"Piece tray",
  mon:m=>EM[m],day:d=>""+d,wd:w=>EW[w],bm:m=>EM[m].toUpperCase(),bw:w=>EW[w].slice(0,3).toUpperCase(),blank:"blank cell",
  rec:(m,n)=>`${EM[m]}: ${n} ${n===1?"day":"days"} completed`,res:(l,t,h)=>`${l}, time ${t}, ${h} ${h===1?"hint":"hints"}`,
@@ -348,6 +360,14 @@ $("tray").addEventListener("click",e=>{if(e.detail===0){const k=[...$("tray").ch
 let last=performance.now();setInterval(()=>{const n=performance.now(),d=(n-last)/1000;last=n;if(G&&!drag&&!document.hidden&&G.date!==today()&&(G.win?!G.late:!G.undo.length)){load(today(),G.lv);say("newday");return}if(!G||G.win||document.hidden||d>5||!G.undo.length)return;G.t+=d;clock();if(Math.floor(G.t)%5===0)save()},1000);
 const start=d=>{words();measure();const s=d&&d.date===today()?d:null;if(s)store.games[s.date+"/"+s.lv]=s;load(today(),s?s.lv:store.lv??1);
   const ro=new ResizeObserver(()=>{measure();draw(true)});ro.observe($("stage"));document.fonts?.ready.then(()=>{measure();draw(true)})};
+/* ---------- 앱 설치·오프라인 ---------- */
+let ask=null;const app=matchMedia("(display-mode:standalone)").matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("inst").hidden=false});
+addEventListener("appinstalled",()=>{ask=null;$("inst").hidden=true});
+if(ios&&!app&&window===top)$("inst").hidden=false;
+$("inst").onclick=async()=>{if(ask){const a=ask;ask=null;$("inst").hidden=true;a.prompt();await a.userChoice.catch(()=>0)}else if(ios)$("ios").hidden=!$("ios").hidden};
+if("serviceWorker"in navigator&&window===top)navigator.serviceWorker.register("sw.js").catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>G);
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
