@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>펜토미노 달력</title>
+<meta name="claude:search" content="펜토미노 달력 퍼즐 웹게임. 월·일·요일 세 칸만 남기고 펜토미노 조각 10개로 9×6 달력 보드를 모두 덮는다. 드래그, 회전, 뒤집기로 조작하고 목표는 항상 오늘 날짜이며 난이도, 힌트, 완료 기록을 제공한다. Pentomino calendar puzzle, puzzle-a-day, daily date puzzle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#15616d,#082a30);--deep:light-dark(#0c434c,#041a1e);--ink:#f7fbfa;--soft:light-dark(#c5e2e2,#a5c8c9);--line:light-dark(#3d8590,#1d4f57);--paper:light-dark(#fffdf5,#e9e6da);--text:#17363b;--sun:#ffd23f;--red:#cf2f2f;--blue:#1f5fd0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+main{max-width:1120px;margin:auto;padding:18px 16px 40px;display:grid;gap:22px 40px;justify-content:center;grid-template-columns:minmax(0,660px)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,var(--w,640px)) 320px}}
+#play{width:100%;max-width:max(330px,calc((100dvh - 250px)/1.02));margin-inline:auto}
+@media(min-width:960px){main{--w:max(330px,min(660px,calc((100dvh - 250px)/1.02)))}}
+h1,h2,.do{font-family:"Do Hyeon","IBM Plex Sans KR","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:20px;color:var(--soft)}h2{font-size:22px;margin-bottom:10px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:4px 16px;margin-bottom:10px}
+#goal{font-size:clamp(32px,8.6vw,46px);display:flex;gap:.24em;white-space:nowrap}
+#goal span{border-bottom:4px solid var(--sun)}#goal span.hid{opacity:.45;border-bottom-style:dotted}
+#time{font-size:28px;font-variant-numeric:tabular-nums}
+#msg{margin:10px 0 0;min-height:48px;font-size:15px;line-height:1.6}
+#msg.good{color:var(--sun);font-weight:600}
+#stage{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#board,#tray{touch-action:none}
+#frame{background:var(--deep);border-radius:14px;padding:clamp(6px,1.4vw,12px);box-shadow:0 10px 0 -2px #0003}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));background:var(--paper);border-radius:5px;overflow:hidden;container-type:inline-size}
+#board div{aspect-ratio:1;display:grid;place-items:center;color:var(--text);font:400 5.3cqw/1 "Do Hyeon","IBM Plex Sans KR","Noto Sans KR",sans-serif;box-shadow:inset 0 0 0 .5px #17363b26}
+#board .m{font-size:4.1cqw;color:#0b7a75}#board .w{font-size:4.6cqw}#board .sun{color:var(--red)}#board .sat{color:var(--blue)}#board .x{background:var(--deep);box-shadow:none}
+#board .t{background:var(--sun);color:#17363b}
+#tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px}
+#tray button{aspect-ratio:1/.9;background:none;border:0;border-radius:10px;padding:0;cursor:grab}
+.pc{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;transition:transform .16s ease-out;overflow:visible;z-index:2}
+.pc.drag{transition:none;z-index:9;filter:drop-shadow(0 .16px .12px #0006)}
+.pc.sel{z-index:5}.pc.sel .o{stroke:#fff;stroke-width:.11}.pc.bad .o{stroke:var(--red);stroke-width:.13}
+.pc .o{stroke:#0000;stroke-width:0}
+#ghost{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;overflow:visible;z-index:1}
+.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.b{min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;line-height:1.25;padding:4px;cursor:pointer}
+.b:hover{background:var(--deep)}.b:disabled{opacity:.45;cursor:default}
+.b[aria-pressed=true],.main{background:var(--sun);border-color:var(--sun);color:#17363b}.main:hover{background:#ffe07a}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:420px){.bar{gap:5px}.bar .b{font-size:13px;padding:2px;white-space:nowrap}}
+#win{position:absolute;left:0;right:0;bottom:0;display:grid;align-content:center;gap:10px;text-align:center;z-index:6}
+#win[hidden]{display:none}#win p{margin:0}#win .do{font-size:30px}
+#win div{display:flex;gap:8px;justify-content:center}#win .b{padding:4px 18px}
+aside{display:grid;gap:26px;align-content:start}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.b small{display:block;font-weight:400;font-size:13px}
+.snd{width:100%;margin-top:10px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+#cal span{font-size:13px;color:var(--soft)}
+#cal b{height:40px;line-height:38px;border-radius:8px;font-weight:400;position:relative}
+#cal b[aria-current]{background:var(--sun);color:#17363b;font-weight:600}
+#cal .done::after{content:"";position:absolute;left:50%;bottom:4px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:currentColor}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.nav h2{margin:0}.nav .b{width:46px;font-size:20px}
+ul{margin:0;padding-left:18px;font-size:15px}li{margin-bottom:4px}.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}}
+</style></head><body>
+<main>
+<section id="play" aria-label="게임">
+<header><div><h1>펜토미노 달력 오늘의 문제</h1><div id="goal" class="do" aria-label="목표 날짜"></div></div><div id="time" class="do" aria-label="경과 시간">0:00</div></header>
+<div id="stage">
+<div id="frame"><div id="board" role="img" aria-label="9열 6행 달력 보드"></div></div>
+<div id="tray" aria-label="조각 보관함"></div>
+<div id="win" hidden><p class="do">퍼즐 완료</p><p id="res"></p><div><button class="b main" id="again">다시 풀기</button></div></div>
+</div>
+<div class="bar"><button class="b" id="rot">회전</button><button class="b" id="flip">뒤집기</button><button class="b" id="undo">되돌리기</button><button class="b" id="hint">힌트</button><button class="b" id="reset">초기화</button></div>
+<p id="msg" role="status" aria-live="polite"></p>
+</section>
+<aside>
+<section><h2>난이도</h2><div class="seg" id="lv"></div><button class="b snd" id="snd" aria-pressed="true">소리 켜짐</button></section>
+<section><div class="nav"><button class="b" id="pm" aria-label="이전 달">‹</button><h2 id="ym"></h2><button class="b" id="nm" aria-label="다음 달">›</button></div><div id="cal"></div><p class="note">완료한 날짜에는 밑줄이 표시됩니다. 기록은 이 브라우저에만 저장됩니다.</p></section>
+<section><h2>규칙과 조작</h2><ul>
+<li>목표 월·일·요일 세 칸만 남기고 조각 10개를 모두 놓으면 완료됩니다. 글자가 없는 빈칸도 덮어야 합니다.</li>
+<li>목표는 항상 오늘 날짜이며 자정이 지나면 새 문제로 바뀝니다. 풀던 문제는 완료할 때까지 유지됩니다.</li>
+<li>조각을 드래그하여 보드에 놓습니다. 보드 밖에 놓으면 보관함으로 돌아갑니다.</li>
+<li>회전: 조각을 클릭합니다. 드래그 중에는 마우스 휠을 굴리거나 다른 손가락으로 화면을 누릅니다.</li>
+<li>뒤집기: 조각을 오른쪽 클릭합니다. 휴대폰에서는 조각을 스와이프한 방향으로 뒤집힙니다.</li>
+<li>보드 위의 조각은 공간이 있는 방향으로만 회전합니다.</li>
+<li>점이 표시된 조각은 미리 배치된 조각이며 옮길 수 없습니다.</li>
+<li>키보드: 숫자 1~0 조각 선택, 화살표 이동, Enter 놓기, Delete 빼기, Ctrl+Z 되돌리기. R 회전과 F 뒤집기는 마우스 포인터 아래의 조각에 적용됩니다.</li>
+</ul></section>
+</aside>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
+/* ---------- 데이터 ---------- */
+// 보드 배치: 1~12월은 m, 요일은 w0(일)~w6(토), 숫자는 일, _는 빈칸, #은 막힌 칸
+const ROWS=["m1 m2 m3 m4 1 2 3 w1 w2","m5 4 5 6 7 8 9 w3 _","m6 10 11 12 13 31 15 w4 _","m7 16 17 18 19 20 21 w5 w6","m8 22 23 24 25 26 27 _ w0","m9 m10 m11 m12 28 29 30 14 #"];
+const CELLS=ROWS.flatMap(r=>r.split(" ")),AT={};CELLS.forEach((c,i)=>AT[c]=i);
+const WD="일월화수목금토",BLOCK=53;
+const PCS=[["F","#ef6f5e",[[0,1],[1,0],[1,1],[1,2],[2,2]]],["I","#f4a63a",[[0,0],[1,0],[2,0],[3,0],[4,0]]],["L","#5aa9e6",[[0,0],[1,0],[2,0],[3,0],[3,1]]],["N","#b58be0",[[0,1],[0,2],[0,3],[1,0],[1,1]]],["P","#f28fb1",[[0,1],[0,2],[1,0],[1,1],[1,2]]],["T","#4cb58d",[[0,0],[0,1],[0,2],[1,1],[2,1]]],["U","#d98a5b",[[0,0],[0,1],[1,0],[2,0],[2,1]]],["V","#7f95ea",[[0,2],[1,2],[2,2],[2,1],[2,0]]],["Y","#c7c25a",[[0,2],[1,0],[1,1],[1,2],[1,3]]],["Z","#8fbcc0",[[0,0],[0,1],[1,1],[2,1],[2,2]]]];
+const LV=[["쉬움",6],["보통",3],["어려움",0]];
+const norm=a=>{const y=Math.min(...a.map(p=>p[0])),x=Math.min(...a.map(p=>p[1]));return a.map(p=>[p[0]-y,p[1]-x]).sort((p,q)=>p[0]-q[0]||p[1]-q[1])};
+// 방향 번호 o = 뒤집기(0/1)*4 + 시계 방향 회전(0~3)
+const OR=PCS.map(([,,s])=>{const r=[];for(let f=0;f<2;f++){let a=norm(f?s.map(([y,x])=>[y,-x]):s);for(let i=0;i<4;i++){r.push(a);a=norm(a.map(([y,x])=>[x,-y]))}}return r});
+const dim=a=>[Math.max(...a.map(p=>p[0]))+1,Math.max(...a.map(p=>p[1]))+1];
+const at=(k,o,x,y)=>OR[k][o].map(p=>(p[0]+y)*9+p[1]+x);
+const fits=(k,o,x,y)=>OR[k][o].every(p=>{const r=p[0]+y,c=p[1]+x;return r>=0&&r<6&&c>=0&&c<9&&r*9+c!==BLOCK});
+/* ---------- 해답 탐색 (비트마스크 백트래킹) ---------- */
+const mask=a=>{let l=0,h=0;for(const i of a)i<27?l|=1<<i:h|=1<<(i-27);return[l,h]};
+const PL=PCS.map((_,k)=>{const by=Array.from({length:54},()=>[]),seen={};OR[k].forEach((a,o)=>{const key=a.join();if(seen[key])return;seen[key]=1;for(let y=0;y<6;y++)for(let x=0;x<9;x++)if(fits(k,o,x,y)){const c=at(k,o,x,y);by[Math.min(...c)].push([...mask(c),o,x,y])}});return by});
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffle=(a,r)=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.floor(r()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+// fixed: 놓인 조각 배열([k,o,x,y]), 반환: 나머지 조각의 배치 또는 null
+function solve(holes,fixed,rand){
+  let [L,H]=mask([...holes,BLOCK,...fixed.flatMap(f=>at(...f))]),U=0;fixed.forEach(f=>U|=1<<f[0]);
+  const ord=rand?shuffle([...PCS.keys()],rand):[...PCS.keys()],out=[];
+  const go=(l,h,u,s)=>{
+    while(s<54&&((s<27?l>>s:h>>(s-27))&1))s++;
+    if(s===54)return true;
+    for(const k of ord)if(!(u>>k&1))for(const p of PL[k][s])if(!(p[0]&l)&&!(p[1]&h)){out.push([k,p[2],p[3],p[4]]);if(go(l|p[0],h|p[1],u|1<<k,s+1))return true;out.pop()}
+    return false};
+  return go(L,H,U,0)?out:null}
+/* ---------- 상태 ---------- */
+const KEY="pentomino-calendar-v1",pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const today=()=>iso(new Date());
+let store={done:{},sound:true,lv:1,games:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)store={...store,...s}}catch{}
+let G=null,sel=-1,drag=null,kb=null,bad=[],month=null,cs=40,bx=0,by=0,slots=[];
+const TIP=matchMedia("(pointer:coarse)").matches?"조각을 누르면 회전, 스와이프하면 그 방향으로 뒤집기입니다.":"조각을 클릭하면 회전, 오른쪽 클릭하면 뒤집기입니다.";
+const save=()=>{const k=G.date+"/"+G.lv,g=store.games;delete g[k];g[k]=G;const ks=Object.keys(g);while(ks.length>40)delete g[ks.shift()];store.lv=G.lv;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}};
+const placed=()=>G.p.map((q,k)=>[k,q.o,q.x,q.y]).filter(q=>G.p[q[0]].x!=null);
+const occ=skip=>{const m={};for(const q of placed())if(q[0]!==skip)for(const c of at(...q))m[c]=q[0];return m};
+const free=(k,o,x,y)=>{if(!fits(k,o,x,y))return false;const m=occ(k);return at(k,o,x,y).every(c=>m[c]==null)};
+const say=(t,good)=>{$("msg").textContent=t;$("msg").className=good?"good":""};
+const goalOf=s=>{const d=parse(s);return[AT["m"+(d.getMonth()+1)],AT[d.getDate()],AT["w"+d.getDay()]]};
+const label=i=>{const c=CELLS[i];return c==="_"?"빈칸":c[0]==="m"?c.slice(1)+"월":c[0]==="w"?WD[c[1]]+"요일":c+"일"};
+
+function load(date,lv,fresh){
+  const old=store.games[date+"/"+lv];
+  if(old&&!fresh&&Array.isArray(old.p)&&old.p.length===10)G=old;
+  else{
+    const r=rng([...date].reduce((a,c)=>Math.imul(a,31)+c.charCodeAt()|0,lv+7)),n=LV[lv][1];
+    G={date,lv,p:PCS.map(()=>({o:Math.floor(r()*8),x:null,y:null})),t:0,hints:0,win:false,undo:[]};
+    if(n)for(const[k,o,x,y]of shuffle(solve(goalOf(date),[],r),r).slice(0,n))G.p[k]={o,x,y,lock:1};
+  }
+  sel=-1;kb=null;bad=[];drag=null;month=parse(date);month.setDate(1);
+  const d=parse(date);
+  $("goal").innerHTML=[d.getMonth()+1+"월",d.getDate()+"일",WD[d.getDay()]+"요일"].map(t=>`<span>${t}</span>`).join("");
+  const g=goalOf(date);[...$("board").children].forEach((e,i)=>e.classList.toggle("t",g.includes(i)));
+  G.win?say("완료한 문제입니다.",true):say("노란색 세 칸만 남기고 조각 10개를 모두 놓으세요. "+TIP);
+  save();side();draw(true)}
+
+const push=()=>{G.undo.push(G.p.map(q=>({...q})));if(G.undo.length>200)G.undo.shift()};
+function after(){bad=[];save();draw();check()}
+function check(){
+  if(G.win||placed().length<10)return;
+  const m=occ(),g=goalOf(G.date),left=CELLS.map((_,i)=>i).filter(i=>i!==BLOCK&&m[i]==null);
+  if(left.every(i=>g.includes(i))){
+    G.win=true;G.late=G.date!==today();sel=-1;kb=null;
+    const D=store.done[G.date]??={},b=D[G.lv];if(!b||G.hints<b.h||G.hints===b.h&&G.t<b.t)D[G.lv]={t:Math.round(G.t),h:G.hints};
+    save();side();draw();say("목표 날짜만 남았습니다.",true);beep("win");
+    if(!calm)els.forEach((e,k)=>{const[h,w]=dim(OR[k][G.p[k].o]);e.g.style.transformOrigin=`${w/2}px ${h/2}px`;e.g.animate([{transform:"none"},{transform:"scale(.86)"},{transform:"none"}],{duration:380,delay:k*45})});
+  }else say(`조각을 모두 놓았지만 남은 칸이 목표와 다릅니다. 남은 칸: ${left.map(label).join(", ")}`)}
+
+/* ---------- 조각 그리기 ---------- */
+function outline(a,ins,rad){
+  const has=(y,x)=>a.some(p=>p[0]===y&&p[1]===x),E={};
+  for(const[y,x]of a){if(!has(y-1,x))E[[x,y]]=[x+1,y];if(!has(y,x+1))E[[x+1,y]]=[x+1,y+1];if(!has(y+1,x))E[[x+1,y+1]]=[x,y+1];if(!has(y,x-1))E[[x,y+1]]=[x,y]}
+  let s=Object.keys(E)[0].split(",").map(Number),v=[],c=s;do{v.push(c);c=E[c]}while(c[0]!==s[0]||c[1]!==s[1]);
+  const n=v.length,dir=(p,q)=>[Math.sign(q[0]-p[0]),Math.sign(q[1]-p[1])];
+  v=v.map((p,i)=>({p,a:dir(v[(i+n-1)%n],p),b:dir(p,v[(i+1)%n])})).filter(q=>q.a[0]!==q.b[0]||q.a[1]!==q.b[1]);
+  return v.map(({p,a,b},i)=>{const x=p[0]+ins*(-a[1]-b[1]),y=p[1]+ins*(a[0]+b[0]);return`${i?"L":"M"}${x-a[0]*rad} ${y-a[1]*rad}Q${x} ${y} ${x+b[0]*rad} ${y+b[1]*rad}`}).join("")+"Z"}
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const els=PCS.map(([n,col],k)=>{const s=document.createElementNS(NS,"svg");s.setAttribute("class","pc");s.setAttribute("aria-hidden","true");s.innerHTML=`<g><path class="d" fill="#0b2f35" opacity=".38"/><path class="f" fill="${col}"/><path class="s" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width=".055"/><path class="o" fill="none"/><circle r=".09" fill="#17363b" opacity=".6"/></g>`;$("stage").append(s);s.g=s.firstChild;s.q=c=>s.g.querySelector(c);return s});
+const ghost=document.createElementNS(NS,"svg");ghost.id="ghost";ghost.innerHTML='<path/>';$("stage").append(ghost);
+function shape(k){const e=els[k],o=G.p[k].o,tag=o+"/"+!!G.p[k].lock;if(e.tag===tag)return;e.tag=tag;const a=OR[k][o];
+  e.q(".f").setAttribute("d",outline(a,.035,.16));e.q(".o").setAttribute("d",outline(a,.035,.16));e.q(".s").setAttribute("d",outline(a,.13,.1));
+  e.q(".d").setAttribute("d",outline(a,.035,.16));e.q(".d").setAttribute("transform","translate(.03 .07)");
+  const c=e.q("circle"),m=a.reduce((b,p)=>{const n=a.filter(q=>Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])===1).length;return n>b[1]?[p,n]:b},[a[0],0])[0];c.setAttribute("cx",m[1]+.5);c.setAttribute("cy",m[0]+.5);c.style.display=G.p[k].lock?"":"none"}
+const put=(e,x,y,s)=>{e.setAttribute("width",1);e.setAttribute("height",1);e.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+function showGhost(k,o,x,y,ok){const p=ghost.firstChild;ghost.style.display="";p.setAttribute("d",outline(OR[k][o],.03,.14));p.setAttribute("fill",ok?"#17363b":"#cf2f2f");p.setAttribute("opacity",ok?.3:.28);put(ghost,bx+x*cs,by+y*cs,cs)}
+function measure(){const s=$("stage").getBoundingClientRect(),b=$("board").getBoundingClientRect();cs=b.width/9;bx=b.left-s.left;by=b.top-s.top;slots=[...$("tray").children].map(e=>{const r=e.getBoundingClientRect();return{x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height}});$("win").style.height=$("tray").offsetHeight+"px"}
+function draw(instant){
+  const g=goalOf(G.date),m=occ();
+  G.p.forEach((q,k)=>{const e=els[k];shape(k);
+    e.classList.toggle("sel",k===sel);e.classList.toggle("bad",bad.includes(k));
+    if(drag?.on&&drag.k===k)return;
+    if(instant)e.style.transition="none";
+    if(kb&&kb.k===k){put(e,bx+kb.x*cs,by+kb.y*cs,cs)}
+    else if(q.x!=null)put(e,bx+q.x*cs,by+q.y*cs,cs);
+    else{const t=slots[k],[h,w]=dim(OR[k][q.o]),s=Math.min(cs*.5,t.w*.88/w,t.h*.86/h);put(e,t.x+(t.w-w*s)/2,t.y+(t.h-h*s)/2,s)}
+    if(instant)requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.transition=""));
+    const b=$("tray").children[k];b.setAttribute("aria-label",`${PCS[k][0]} 조각, ${q.lock?"미리 배치됨":q.x!=null?"보드에 놓임":"보관함"}`);b.setAttribute("aria-pressed",k===sel)});
+  if(kb){const o=G.p[kb.k].o;showGhost(kb.k,o,kb.x,kb.y,free(kb.k,o,kb.x,kb.y))}else if(!drag?.on)ghost.style.display="none";
+  [...$("goal").children].forEach((e,i)=>e.classList.toggle("hid",m[g[i]]!=null));
+  $("undo").disabled=!G.undo.length||G.win;for(const i of["rot","flip","hint"])$(i).disabled=G.win;
+  $("win").hidden=!G.win;$("tray").style.visibility=G.win?"hidden":"";
+  $("again").textContent=G.late?"오늘의 문제 풀기":"다시 풀기";
+  if(G.win)$("res").textContent=`${LV[G.lv][0]} 난이도, 시간 ${fmt(G.t)}, 힌트 ${G.hints}회`;
+  clock()}
+/* ---------- 조작 ---------- */
+const spin=(o,n)=>(o&4)|((o+n)&3),flipO=o=>(o&4^4)|((4-(o&3))&3);
+const name=k=>PCS[k][0]+" 조각";
+// from: 직전 상태의 변환, ox·oy: 회전 중심(조각 좌표, 칸 단위)
+function anim(k,from,ox,oy){if(calm)return;const g=els[k].g;g.style.transformOrigin=`${ox}px ${oy}px`;g.getAnimations().forEach(a=>a.cancel());g.animate([{transform:from},{transform:"none"}],{duration:150,easing:"cubic-bezier(.2,.8,.3,1)"})}
+function shake(k){if(!calm)els[k].g.animate([0,.09,-.09,.06,0].map(x=>({transform:`translate(${x}px,0)`})),{duration:220})}
+// flip: ""(회전)·"h"(좌우 반전)·"v"(상하 반전). cell: 기준이 되는 보드 칸
+function turn(k,flip,cell){
+  if(G.win)return;if(k<0)return say("조각을 먼저 누르세요.");
+  const q=G.p[k];if(q.lock)return say("미리 배치된 조각은 옮길 수 없습니다.");
+  sel=k;
+  const old=OR[k][q.o],[h,w]=dim(old),step=flip?flip==="h"?"scaleX(-1)":"scaleY(-1)":"rotate(-90deg)",next=o=>flip?flip==="h"?flipO(o):spin(flipO(o),2):spin(o,1);
+  if(flip&&OR[k][next(q.o)].join()===old.join()){if(!drag?.on)draw();shake(k);return say(`이 방향으로 뒤집어도 모양이 같은 조각입니다.`)}
+  if(drag?.on&&drag.k===k){ // 드래그 중: 잡은 지점을 중심으로 변환
+    q.o=next(q.o);[drag.dx,drag.dy]=flip?flip==="h"?[w-drag.dx,drag.dy]:[drag.dx,h-drag.dy]:[h-drag.dy,drag.dx];
+    shape(k);move(drag.px,drag.py);anim(k,step,drag.dx,drag.dy);return beep("turn")}
+  const float=kb&&kb.k===k;
+  if(q.x==null||float){push();q.o=next(q.o);if(float)clampKb();
+    const m=/scale\(([\d.]+)\)/.exec(els[k].style.transform),s0=m?+m[1]:1;els[k].style.transition="none";after();
+    const s1=+/scale\(([\d.]+)\)/.exec(els[k].style.transform)[1],[h1,w1]=dim(OR[k][q.o]);
+    anim(k,`${step} scale(${s0/s1})`,w1/2,h1/2);requestAnimationFrame(()=>requestAnimationFrame(()=>els[k].style.transition=""));return beep("turn")}
+  // 보드 위: 기준 칸을 유지하며 놓을 수 있는 다음 방향을 찾는다
+  let cx=cell>=0?cell%9:-1,cy=cell>=0?Math.floor(cell/9):-1;
+  if(!old.some(p=>p[0]+q.y===cy&&p[1]+q.x===cx)){const c=old.map(p=>[Math.hypot(p[0]-(h-1)/2,p[1]-(w-1)/2),p]).sort((a,b)=>a[0]-b[0])[0][1];cy=c[0]+q.y;cx=c[1]+q.x}
+  const lim=Math.max(h,w)===5?4:2,kick=[];for(let a=-lim;a<=lim;a++)for(let b=-lim;b<=lim;b++)if(Math.abs(a)+Math.abs(b)<=lim)kick.push([a,b]);kick.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));
+  for(let n=1,ry=cy-q.y,rx=cx-q.x,H=h,W=w,o=q.o;n<=(flip?1:3);n++){
+    if(flip)o=next(o);else{[ry,rx,H,W]=[rx,H-1-ry,W,H];o=spin(o,1)}
+    if(OR[k][o].join()===old.join())continue;
+    for(const[a,b]of kick){const x=cx-rx+a,y=cy-ry+b;
+      if(!free(k,o,x,y))continue;
+      push();q.o=o;q.x=x;q.y=y;els[k].style.transition="none";say("");after();flip?anim(k,step,w/2,h/2):anim(k,`rotate(${-90*n}deg)`,rx+.5,ry+.5);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>els[k].style.transition=""));return beep("turn")}}
+  draw();shake(k);say(`공간이 부족하여 ${flip?"뒤집을":"회전할"} 수 없습니다. 조각을 보드 밖으로 뺀 뒤 ${flip?"뒤집으세요":"회전하세요"}.`)}
+const rotate=(k,c)=>turn(k,"",c),mirror=(k,c,d="h")=>turn(k,d,c);
+function choose(k){sel=k;kb=null;if(G.p[k].lock){sel=-1;say("미리 배치된 조각은 옮길 수 없습니다.")}else say(`${name(k)} 선택됨.`);draw()}
+const pt=e=>{const s=$("stage").getBoundingClientRect();return[e.clientX-s.left,e.clientY-s.top]};
+const cellAt=(x,y)=>{const c=Math.floor((x-bx)/cs),r=Math.floor((y-by)/cs);return c>=0&&c<9&&r>=0&&r<6?r*9+c:-1};
+const pick=(x,y)=>{const c=cellAt(x,y);let k=c>=0?occ()[c]??-1:slots.findIndex(s=>x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h);if(k>=0&&c<0&&G.p[k].x!=null)k=-1;return[k,c]};
+let hover=null;const under=()=>{if(drag?.on)return[drag.k,-1];if(hover){const h=pick(...hover);if(h[0]>=0)return h}return[sel,-1]};
+$("stage").addEventListener("pointerdown",e=>{
+  if(drag&&e.pointerId!==drag.id){if(drag.on)rotate(drag.k);return} // 드래그 중 두 번째 손가락: 회전
+  if(G.win||drag||e.button>0||e.target.closest("#win"))return;
+  const[x,y]=pt(e),[k,c]=pick(x,y);
+  if(k<0){if(kb&&c<0||!kb){sel=-1;kb=null;draw()}return}
+  if(G.p[k].lock)return choose(k);
+  const q=G.p[k],[h,w]=dim(OR[k][q.o]),on=q.x!=null;
+  drag={k,id:e.pointerId,sx:x,sy:y,px:x,py:y,on:false,touch:e.pointerType!=="mouse",o:q.o,dx:on?(x-bx)/cs-q.x:w/2,dy:on?(y-by)/cs-q.y:h/2,cell:c,slow:false};
+  if(drag.touch){const d=drag;d.t0=performance.now();d.timer=setTimeout(()=>{d.slow=true;if(drag===d&&!d.on&&Math.hypot(d.px-d.sx,d.py-d.sy)>=6){lift();move(d.px,d.py)}},140)}
+  try{$("stage").setPointerCapture(e.pointerId)}catch{}});
+function spot(){const q=G.p[drag.k],fx=(drag.gx-bx)/cs,fy=(drag.gy-by)/cs;let best=null,bd=.8;
+  for(let y=Math.floor(fy)-1;y<=fy+2;y++)for(let x=Math.floor(fx)-1;x<=fx+2;x++){const d=Math.hypot(x-fx,y-fy);if(d<bd&&free(drag.k,q.o,x,y)){bd=d;best=[x,y]}}
+  return best}
+function move(x,y){drag.px=x;drag.py=y;const[h]=dim(OR[drag.k][G.p[drag.k].o]);
+  drag.gx=x-drag.dx*cs;drag.gy=y-drag.dy*cs-(drag.touch?cs*Math.max(.9,h-drag.dy+.35):0);
+  put(els[drag.k],drag.gx,drag.gy,cs);const s=drag.at=spot();
+  s?showGhost(drag.k,G.p[drag.k].o,s[0],s[1],true):ghost.style.display="none"}
+function lift(){drag.on=true;kb=null;sel=drag.k;els[drag.k].classList.add("drag");draw()}
+$("stage").addEventListener("pointermove",e=>{const[x,y]=pt(e);if(e.pointerType==="mouse")hover=[x,y];if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on){drag.px=x;drag.py=y;if(Math.hypot(x-drag.sx,y-drag.sy)<6||drag.touch&&!drag.slow)return;lift()}
+  move(x,y)});
+function drop(e,cancel){if(!drag||e.pointerId!==drag.id)return;const d=drag,q=G.p[d.k];
+  els[d.k].classList.remove("drag");
+  clearTimeout(d.timer);
+  if(d.touch&&!cancel){ // 스와이프: 250ms 안에 짧게 밀면 그 방향으로 뒤집기
+    const vx=d.px-d.sx,vy=d.py-d.sy,len=Math.hypot(vx,vy);
+    if(len>=16&&len<=Math.max(110,cs*3.2)&&performance.now()-d.t0<250){drag=null;q.o=d.o;ghost.style.display="none";return mirror(d.k,d.cell,Math.abs(vx)>=Math.abs(vy)?"h":"v")}
+    if(!d.on&&len>=16){lift();move(d.px,d.py)}}
+  if(!d.on){drag=null;if(!cancel)rotate(d.k,d.cell);return}
+  const over=cellAt(d.gx+cs*.5,d.gy+cs*.5)>=0||cellAt(d.px,d.py)>=0,o=q.o;drag=null;q.o=d.o;
+  if(cancel){draw();return}
+  if(d.at){push();q.o=o;[q.x,q.y]=d.at;beep("put");say("");after()}
+  else if(over){if(free(d.k,o,q.x??-9,q.y??-9)||q.x==null)q.o=o;say("놓을 수 없는 위치입니다.");save();draw()}
+  else{if(q.x!=null){push();q.x=q.y=null;beep("turn")}q.o=o;say("");after()}}
+$("stage").addEventListener("pointerup",e=>drop(e));$("stage").addEventListener("pointercancel",e=>drop(e,true));
+$("stage").addEventListener("pointerleave",()=>hover=null);
+let wheelAt=0;$("stage").addEventListener("wheel",e=>{if(!drag?.on)return;e.preventDefault();if(e.timeStamp-wheelAt>120){wheelAt=e.timeStamp;rotate(drag.k)}},{passive:false});
+$("stage").addEventListener("contextmenu",e=>e.preventDefault());
+$("stage").addEventListener("mousedown",e=>{if(e.button!==2||G.win)return;hover=pt(e);const[k,c]=drag?.on?[drag.k,-1]:pick(...hover);if(k>=0)mirror(k,c)});
+function clampKb(){const[h,w]=dim(OR[kb.k][G.p[kb.k].o]);kb.x=Math.max(0,Math.min(9-w,kb.x));kb.y=Math.max(0,Math.min(6-h,kb.y))}
+function undo(){if(G.win||drag||!G.undo.length)return;G.p=G.undo.pop();kb=null;say("한 단계 되돌렸습니다.");after()}
+addEventListener("keydown",e=>{
+  if(e.altKey||G.win)return;const K=e.key,low=K.toLowerCase();
+  if(e.ctrlKey||e.metaKey){if(low==="z"){e.preventDefault();undo()}return}
+  const typing=e.target.closest?.("aside,.bar");
+  if(/^[0-9]$/.test(K)){choose((+K+9)%10);return}
+  if(low==="r"||K==="ㄱ")return rotate(...under());if(low==="f"||K==="ㄹ")return mirror(...under());
+  if(sel<0||drag)return;const q=G.p[sel];
+  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[K];
+  if(mv&&!typing){e.preventDefault();if(!kb){kb=q.x!=null?{k:sel,x:q.x,y:q.y}:{k:sel,x:3,y:2};if(q.x!=null){kb.x+=mv[0];kb.y+=mv[1]}}else{kb.x+=mv[0];kb.y+=mv[1]}clampKb();draw()}
+  else if((K==="Enter"||K===" ")&&kb&&!typing){e.preventDefault();if(free(sel,q.o,kb.x,kb.y)){push();q.x=kb.x;q.y=kb.y;kb=null;beep("put");say("");after()}else say("놓을 수 없는 위치입니다.")}
+  else if(K==="Escape"){sel=-1;kb=null;draw()}
+  else if((K==="Delete"||K==="Backspace")&&q.x!=null){e.preventDefault();push();q.x=q.y=null;kb=null;after()}});
+function hint(){
+  if(G.win||drag)return;const g=goalOf(G.date);kb=null;
+  if(bad.length){push();const n=bad.length;bad.forEach(k=>{G.p[k].x=G.p[k].y=null});say(`조각 ${n}개를 보관함으로 옮겼습니다.`);G.hints++;return after()}
+  const hit=q=>at(...q).some(c=>g.includes(c)),f=placed().filter(q=>!hit(q)),over=placed().filter(hit).map(q=>q[0]);
+  let s=solve(g,f);const out=[...over];
+  if(!s){// 빼야 할 조각 수가 가장 적은 조합을 찾는다
+    const mv=f.filter(q=>!G.p[q[0]].lock);
+    find:for(let n=1;n<=mv.length;n++){const pick=(i,a)=>{if(a.length===n){s=solve(g,f.filter(q=>!a.includes(q)));if(s)out.push(...a.map(q=>q[0]));return!!s}for(let j=i;j<mv.length;j++)if(pick(j+1,[...a,mv[j]]))return true;return false};if(pick(0,[]))break find}}
+  if(out.length){bad=out;sel=-1;draw();return say(`현재 배치로는 완성할 수 없습니다. 빨간 테두리 조각 ${out.length}개를 빼야 합니다. 힌트를 다시 누르면 보관함으로 옮깁니다.`)}
+  if(!s.length)return;
+  push();const[k,o,x,y]=s[0];G.p[k]={o,x,y};sel=k;G.hints++;beep("put");say(`${PCS[k][0]} 조각을 놓았습니다. 남은 조각 ${s.length-1}개.`);after()}
+/* ---------- 소리 ---------- */
+let ac;function beep(t){if(!store.sound)return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume();
+  const n=(f,d,at,v,ty="triangle")=>{const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,T);if(t==="put")o.frequency.exponentialRampToValueAtTime(f*.55,T+d);g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g).connect(ac.destination);o.start(T);o.stop(T+d)};
+  if(t==="put")n(240,.11,0,.25);else if(t==="turn")n(620,.04,0,.07);else[392,494,587,784].forEach((f,i)=>n(f,.5,i*.11,.14))}catch{}}
+/* ---------- 부가 화면 ---------- */
+const fmt=t=>{t=Math.floor(t);return(t>=3600?Math.floor(t/3600)+":"+pad(Math.floor(t/60)%60):Math.floor(t/60))+":"+pad(t%60)};
+const clock=()=>$("time").textContent=fmt(G.t);
+function side(){
+  $("lv").innerHTML=LV.map(([n,c],i)=>`<button class="b" id="lv${i}" aria-pressed="${i===G.lv}">${n}<small>${c?c+"개 배치":"배치 없음"}</small></button>`).join("");
+  const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate();
+  $("ym").textContent=`${y}년 ${m+1}월`;
+  let h=[...WD].map(d=>`<span>${d}</span>`).join("")+"<i></i>".repeat(month.getDay());
+  for(let d=1;d<=n;d++){const s=iso(new Date(y,m,d)),k=store.done[s];h+=`<b id="d${s}" class="${k?"done":""}"${s===today()?' aria-current="date"':""} aria-label="${m+1}월 ${d}일${k?", 완료":""}">${d}</b>`}
+  $("cal").innerHTML=h;
+  $("snd").setAttribute("aria-pressed",store.sound);$("snd").textContent=store.sound?"소리 켜짐":"소리 꺼짐"}
+$("lv").onclick=e=>{const b=e.target.closest("button");if(b){load(today(),+b.id.slice(2));$("play").scrollIntoView({block:"nearest"})}};
+$("pm").onclick=()=>{month.setMonth(month.getMonth()-1);side()};$("nm").onclick=()=>{month.setMonth(month.getMonth()+1);side()};
+$("snd").onclick=()=>{store.sound=!store.sound;save();side();beep("put")};
+$("rot").onclick=()=>rotate(sel);$("flip").onclick=()=>mirror(sel);$("undo").onclick=undo;$("hint").onclick=hint;
+$("reset").onclick=()=>{if(G.win)return load(today(),G.lv,true);if(!G.p.some(q=>q.x!=null&&!q.lock))return say("보드에 놓은 조각이 없습니다.");push();G.p.forEach(q=>{if(!q.lock)q.x=q.y=null});sel=-1;kb=null;say("놓은 조각을 모두 보관함으로 옮겼습니다. 되돌리기로 취소할 수 있습니다.");after()};
+$("again").onclick=()=>load(today(),G.lv,true);
+$("board").innerHTML=CELLS.map(c=>c==="#"?'<div class="x"></div>':c==="_"?"<div></div>":c[0]==="m"?`<div class="m">${c.slice(1)}월</div>`:c[0]==="w"?`<div class="w ${c==="w0"?"sun":c==="w6"?"sat":""}">${WD[c[1]]}</div>`:`<div>${c}</div>`).join("");
+$("tray").innerHTML=PCS.map((p,i)=>`<button id="s${i}"></button>`).join("");
+$("tray").addEventListener("click",e=>{if(e.detail===0){const k=[...$("tray").children].indexOf(e.target.closest("button"));if(k>=0)sel===k?rotate(k):choose(k)}});
+let last=performance.now();setInterval(()=>{const n=performance.now(),d=(n-last)/1000;last=n;if(G&&!drag&&!document.hidden&&G.date!==today()&&(G.win?!G.late:!G.undo.length)){load(today(),G.lv);say("날짜가 바뀌어 오늘의 문제를 불러왔습니다.");return}if(!G||G.win||document.hidden||d>5||!G.undo.length)return;G.t+=d;clock();if(Math.floor(G.t)%5===0)save()},1000);
+const start=d=>{measure();const s=d&&d.date===today()?d:null;if(s)store.games[s.date+"/"+s.lv]=s;load(today(),s?s.lv:store.lv??1);
+  const ro=new ResizeObserver(()=>{measure();draw(true)});ro.observe($("stage"));document.fonts?.ready.then(()=>{measure();draw(true)})};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>G);
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
