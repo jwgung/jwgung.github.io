@@ -26,7 +26,7 @@ if(!PUZZLES[S.i])S.i=0;if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const t=()=>TX[S.lang], calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 
-let P,cells,M,look,log,anim=null,mark=null,hint=null,alert={},drag=null,tipKey='tip',queue=[];
+let P,cells,M,look,log,anim=null,mark=null,hint=null,alert={},drag=null,tipKey='tip',queue=[],wait=null;
 const I3=[[1,0,0],[0,1,0],[0,0,1]], ap=(m,v)=>[dot(m[0],v),dot(m[1],v),dot(m[2],v)];
 const spin=(d,q)=>{const {a,s}=pivot(cells,d),c=Math.cos(q),n=Math.sin(q);return v=>{const w=[...v];w[a]=v[a]*c+s*v[2]*n;w[2]=-s*v[a]*n+v[2]*c;return w}};
 function posed(d,q){                           // d 방향으로 q 라디안만큼 기운 모습
@@ -56,7 +56,7 @@ function paint(){if(!due)due=requestAnimationFrame(frame)}
 function frame(now){
   due=0;if(!view)return;let d=null,q=0;
   if(anim){const k=anim.ms?Math.min(1,Math.max(0,(now-anim.t0)/anim.ms)):1;
-    d=anim.d;q=anim.f(k);if(k>=1){const e=anim.end;anim=null;d=null;q=0;e&&e();if(anim){d=anim.d;q=anim.f(0)}}}
+    d=anim.d;q=anim.f(k);if(k>=1){const e=anim.end;anim=null;d=null;q=0;e&&e();if(!anim&&wait){const w=wait;wait=null;w()}if(anim){d=anim.d;q=anim.f(0)}}}
   else if(drag&&drag.d){d=drag.d;q=drag.q}
   const over=won(cells),st={...posed(d,q),bad:P.bad,alert,mark,happy:over};
   if(!anim&&!drag&&!over){st.arrows={};for(const k in DIR)if(free(k))st.arrows[k]=hint===k?'hint':'on';if(hint&&!mark)st.mark={cells:landing(hint),ok:true};st.pulse=calm()?1.57:now/170}
@@ -69,7 +69,7 @@ function play(d,from,to,ms,end){anim={d,ms:calm()?0:ms,t0:performance.now(),f:k=
 function say(k){tipKey=k;const v=t()[k];$('tip').textContent=k==='tip'?(v[S.i]||t().play):v}
 function info(){$('count').hidden=!S.s[S.i];$('undo').disabled=!log.length||won(cells);$('reset').disabled=!log.length;$('hint').disabled=won(cells)}
 function load(i,replay){
-  S.i=i;P=PUZZLES[i];cells=flat(P.cells);M=I3;look=faces(cells);log='';anim=drag=mark=hint=null;alert={};queue=[];$('win').hidden=true;
+  S.i=i;P=PUZZLES[i];cells=flat(P.cells);M=I3;look=faces(cells);log='';anim=drag=mark=hint=null;alert={};queue=[];wait=null;$('win').hidden=true;
   if(replay)for(const d of String(S.m[i]||'')){if(!DIR[d]||!free(d)||won(cells))break;step(d);log+=d}
   if(won(cells)){load(i);return}
   S.m[i]=log;
@@ -85,7 +85,7 @@ function move(d,from=0){                       // 굴리기 시도. 막히면 �
   play(d,from,Math.PI/2,260*(1-from/2.2),()=>{step(d);log+=d;S.m[S.i]=log;mark=null;sound.roll();if(tipKey!=='tip')say('tip');
     if(won(cells))finish();else{if(auto)hint=solve(cells,P.bad)[0];if(queue.length)move(queue.shift())}info();save();paint()});
 }
-function undo(){if(anim||!log||won(cells))return;const d=BACK[log.slice(-1)];hint=null;say('tip');
+function undo(){if(anim){wait=undo;return}if(!log||won(cells))return;const d=BACK[log.slice(-1)];hint=null;say('tip');
   play(d,0,Math.PI/2,200,()=>{step(d);log=log.slice(0,-1);S.m[S.i]=log;sound.roll();if(S.i===0)hint=solve(cells,P.bad)[0];info();save();paint()})}
 function finish(){
   S.s[S.i]=1;S.m[S.i]='';
@@ -105,8 +105,8 @@ const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const w=drag;drag=null;mar
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 document.addEventListener('keydown',e=>{if($('list').open)return;const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
   if(d&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!drag)move(d)}else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
-$('undo').onclick=undo;$('reset').onclick=()=>{if(!anim)load(S.i)};$('again').onclick=()=>load(S.i);
-$('hint').onclick=()=>{if(anim||won(cells))return;hint=solve(cells,P.bad)[0];say('hinted');save();paint()};
+$('undo').onclick=undo;$('reset').onclick=()=>load(S.i);$('again').onclick=()=>load(S.i);
+const help=()=>{if(anim){wait=help;return}if(won(cells))return;hint=solve(cells,P.bad)[0];say('hinted');save();paint()};$('hint').onclick=help;
 $('go').onclick=$('next').onclick=()=>{if(S.i<PUZZLES.length-1)load(S.i+1,true)};$('prev').onclick=()=>{if(S.i)load(S.i-1,true)};
 $('open').onclick=()=>{tab=Math.floor(S.i/LEVEL);list();$('list').showModal();const c=$('lv').querySelector('[aria-current]');c&&c.scrollIntoView&&c.scrollIntoView({block:'center'})};
 $('shut').onclick=()=>$('list').close();$('list').onclick=e=>{if(e.target===$('list'))$('list').close()};
