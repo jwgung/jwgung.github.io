@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>펜토미노 달력</title>
-<meta name="claude:search" content="펜토미노 달력 퍼즐 웹게임. 월·일·요일 세 칸만 남기고 펜토미노 조각 10개로 9×6 달력 보드를 모두 덮는다. 드래그, 회전, 뒤집기로 조작하고 목표는 항상 오늘 날짜이며 난이도와 힌트를 제공한다. Pentomino calendar puzzle, puzzle-a-day, daily date puzzle.">
+<meta name="claude:search" content="펜토미노 달력 퍼즐 웹게임. 월·일·요일 세 칸만 남기고 펜토미노 조각 10개로 9×6 달력 보드를 모두 덮는다. 드래그, 회전, 뒤집기로 조작하고 목표는 항상 오늘 날짜이며 난이도, 힌트, 완료 기록을 제공한다. Pentomino calendar puzzle, puzzle-a-day, daily date puzzle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -47,6 +47,8 @@ header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between
 aside{display:grid;gap:26px;align-content:start}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.b small{display:block;font-weight:400;font-size:13px}
 .snd{width:100%;margin-top:10px}
+#rec{margin:12px 0 0;font-size:14px;color:var(--soft);cursor:default;user-select:none}
+#rec span{display:flex;gap:3px;margin-top:6px}#rec i{flex:0 0 6px;height:6px;border-radius:50%;background:var(--line)}#rec .on{background:var(--sun)}
 ul{margin:0;padding-left:18px;font-size:15px}li{margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
 </style></head><body>
@@ -62,16 +64,16 @@ ul{margin:0;padding-left:18px;font-size:15px}li{margin-bottom:4px}
 <p id="msg" role="status" aria-live="polite"></p>
 </section>
 <aside>
-<section><h2>난이도</h2><div class="seg" id="lv"></div><button class="b snd" id="snd" aria-pressed="true">소리 켜짐</button></section>
+<section><h2>난이도</h2><div class="seg" id="lv"></div><button class="b snd" id="snd" aria-pressed="true">소리 켜짐</button><p id="rec"></p></section>
 <section><h2>규칙과 조작</h2><ul>
 <li>목표 월·일·요일 세 칸만 남기고 조각 10개를 모두 놓으면 완료됩니다. 글자가 없는 빈칸도 덮어야 합니다.</li>
 <li>목표는 항상 오늘 날짜이며 자정이 지나면 새 문제로 바뀝니다. 풀던 문제는 완료할 때까지 유지됩니다.</li>
 <li>조각을 드래그하여 보드에 놓습니다. 보드 밖에 놓으면 보관함으로 돌아갑니다.</li>
 <li>회전: 조각을 클릭합니다. 드래그 중에는 마우스 휠을 굴리거나 다른 손가락으로 화면을 누릅니다.</li>
-<li>뒤집기: 조각을 오른쪽 클릭합니다. 휴대폰에서는 조각을 스와이프한 방향으로 뒤집힙니다.</li>
+<li>뒤집기: 조각을 짧고 빠르게 밀었다 놓으면(스와이프) 그 방향으로 뒤집힙니다. 마우스와 터치 모두 같습니다. 오른쪽 클릭은 좌우 뒤집기입니다.</li>
 <li>보드 위의 조각은 공간이 있는 방향으로만 회전합니다.</li>
 <li>점이 표시된 조각은 미리 배치된 조각이며 옮길 수 없습니다.</li>
-<li>키보드: 숫자 1~0 조각 선택, 화살표 이동, Enter 놓기, Delete 빼기, Ctrl+Z 되돌리기. R 회전과 F 뒤집기는 마우스 포인터 아래의 조각에 적용됩니다.</li>
+<li>키보드: 숫자 1~0 조각 선택, 화살표 이동, Enter 놓기, Delete 빼기, Ctrl+Z 되돌리기. R 회전, F 좌우 뒤집기, V 상하 뒤집기는 마우스 포인터 아래의 조각에 적용됩니다.</li>
 </ul></section>
 </aside>
 </main>
@@ -110,10 +112,10 @@ function solve(holes,fixed,rand){
 const KEY="pentomino-calendar-v1",pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const today=()=>iso(new Date());
-let store={sound:true,lv:1,games:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.games){delete s.done;store={...store,...s}}}catch{}
+let store={done:{},sound:true,lv:1,games:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.games)store={...store,...s};for(const g of Object.values(store.games))if(g.win)store.done[g.date]??=1}catch{}
 let G=null,sel=-1,drag=null,kb=null,bad=[],cs=40,bx=0,by=0,slots=[];
-const TIP=matchMedia("(pointer:coarse)").matches?"조각을 누르면 회전, 스와이프하면 그 방향으로 뒤집기입니다.":"조각을 클릭하면 회전, 오른쪽 클릭하면 뒤집기입니다.";
+const TIP=matchMedia("(pointer:coarse)").matches?"조각을 누르면 회전, 스와이프하면 그 방향으로 뒤집기입니다.":"조각을 클릭하면 회전, 빠르게 밀면 그 방향으로 뒤집기입니다.";
 const save=()=>{const k=G.date+"/"+G.lv,g=store.games;delete g[k];g[k]=G;const ks=Object.keys(g);while(ks.length>40)delete g[ks.shift()];store.lv=G.lv;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}};
 const placed=()=>G.p.map((q,k)=>[k,q.o,q.x,q.y]).filter(q=>G.p[q[0]].x!=null);
 const occ=skip=>{const m={};for(const q of placed())if(q[0]!==skip)for(const c of at(...q))m[c]=q[0];return m};
@@ -143,7 +145,7 @@ function check(){
   if(G.win||placed().length<10)return;
   const m=occ(),g=goalOf(G.date),left=CELLS.map((_,i)=>i).filter(i=>i!==BLOCK&&m[i]==null);
   if(left.every(i=>g.includes(i))){
-    G.win=true;G.late=G.date!==today();sel=-1;kb=null;
+    G.win=true;G.late=G.date!==today();store.done[G.date]=1;sel=-1;kb=null;
     
     save();side();draw();say("목표 날짜만 남았습니다.",true);beep("win");
     if(!calm)els.forEach((e,k)=>{const[h,w]=dim(OR[k][G.p[k].o]);e.g.style.transformOrigin=`${w/2}px ${h/2}px`;e.g.animate([{transform:"none"},{transform:"scale(.86)"},{transform:"none"}],{duration:380,delay:k*45})});
@@ -232,7 +234,7 @@ $("stage").addEventListener("pointerdown",e=>{
   if(G.p[k].lock)return choose(k);
   const q=G.p[k],[h,w]=dim(OR[k][q.o]),on=q.x!=null;
   drag={k,id:e.pointerId,sx:x,sy:y,px:x,py:y,on:false,touch:e.pointerType!=="mouse",o:q.o,dx:on?(x-bx)/cs-q.x:w/2,dy:on?(y-by)/cs-q.y:h/2,cell:c,slow:false};
-  if(drag.touch){const d=drag;d.t0=performance.now();d.timer=setTimeout(()=>{d.slow=true;if(drag===d&&!d.on&&Math.hypot(d.px-d.sx,d.py-d.sy)>=6){lift();move(d.px,d.py)}},140)}
+  {const d=drag;d.t0=performance.now();d.max=d.touch?Math.max(110,cs*3.2):Math.max(110,cs*2);d.timer=setTimeout(()=>{d.slow=true;if(drag===d&&!d.on&&Math.hypot(d.px-d.sx,d.py-d.sy)>=6){lift();move(d.px,d.py)}},140)}
   try{$("stage").setPointerCapture(e.pointerId)}catch{}});
 function spot(){const q=G.p[drag.k],fx=(drag.gx-bx)/cs,fy=(drag.gy-by)/cs;let best=null,bd=.8;
   for(let y=Math.floor(fy)-1;y<=fy+2;y++)for(let x=Math.floor(fx)-1;x<=fx+2;x++){const d=Math.hypot(x-fx,y-fy);if(d<bd&&free(drag.k,q.o,x,y)){bd=d;best=[x,y]}}
@@ -243,14 +245,14 @@ function move(x,y){drag.px=x;drag.py=y;const[h]=dim(OR[drag.k][G.p[drag.k].o]);
   s?showGhost(drag.k,G.p[drag.k].o,s[0],s[1],true):ghost.style.display="none"}
 function lift(){drag.on=true;kb=null;sel=drag.k;els[drag.k].classList.add("drag");draw()}
 $("stage").addEventListener("pointermove",e=>{const[x,y]=pt(e);if(e.pointerType==="mouse")hover=[x,y];if(!drag||e.pointerId!==drag.id)return;
-  if(!drag.on){drag.px=x;drag.py=y;if(Math.hypot(x-drag.sx,y-drag.sy)<6||drag.touch&&!drag.slow)return;lift()}
+  if(!drag.on){drag.px=x;drag.py=y;if(Math.hypot(x-drag.sx,y-drag.sy)<6||!drag.slow&&Math.hypot(x-drag.sx,y-drag.sy)<=drag.max)return;lift()}
   move(x,y)});
 function drop(e,cancel){if(!drag||e.pointerId!==drag.id)return;const d=drag,q=G.p[d.k];
   els[d.k].classList.remove("drag");
   clearTimeout(d.timer);
-  if(d.touch&&!cancel){ // 스와이프: 250ms 안에 짧게 밀면 그 방향으로 뒤집기
+  if(!cancel){ // 스와이프(터치 250ms, 마우스 180ms 이내의 짧은 이동): 그 방향으로 뒤집기
     const vx=d.px-d.sx,vy=d.py-d.sy,len=Math.hypot(vx,vy);
-    if(len>=16&&len<=Math.max(110,cs*3.2)&&performance.now()-d.t0<250){drag=null;q.o=d.o;ghost.style.display="none";return mirror(d.k,d.cell,Math.abs(vx)>=Math.abs(vy)?"h":"v")}
+    if(!d.on&&len>=16&&len<=d.max&&performance.now()-d.t0<(d.touch?250:180)||d.on&&d.touch&&len>=16&&len<=d.max&&performance.now()-d.t0<250){drag=null;q.o=d.o;ghost.style.display="none";return mirror(d.k,d.cell,Math.abs(vx)>=Math.abs(vy)?"h":"v")}
     if(!d.on&&len>=16){lift();move(d.px,d.py)}}
   if(!d.on){drag=null;if(!cancel)rotate(d.k,d.cell);return}
   const over=cellAt(d.gx+cs*.5,d.gy+cs*.5)>=0||cellAt(d.px,d.py)>=0,o=q.o;drag=null;q.o=d.o;
@@ -270,7 +272,7 @@ addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey){if(low==="z"){e.preventDefault();undo()}return}
   const typing=e.target.closest?.("aside,.bar");
   if(/^[0-9]$/.test(K)){choose((+K+9)%10);return}
-  if(low==="r"||K==="ㄱ")return rotate(...under());if(low==="f"||K==="ㄹ")return mirror(...under());
+  if(low==="r"||K==="ㄱ")return rotate(...under());if(low==="f"||K==="ㄹ")return mirror(...under());if(low==="v"||K==="ㅍ")return mirror(...under(),"v");
   if(sel<0||drag)return;const q=G.p[sel];
   const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[K];
   if(mv&&!typing){e.preventDefault();if(!kb){kb=q.x!=null?{k:sel,x:q.x,y:q.y}:{k:sel,x:3,y:2};if(q.x!=null){kb.x+=mv[0];kb.y+=mv[1]}}else{kb.x+=mv[0];kb.y+=mv[1]}clampKb();draw()}
@@ -297,6 +299,8 @@ const fmt=t=>{t=Math.floor(t);return(t>=3600?Math.floor(t/3600)+":"+pad(Math.flo
 const clock=()=>$("time").textContent=fmt(G.t);
 function side(){
   $("lv").innerHTML=LV.map(([n,c],i)=>`<button class="b" id="lv${i}" aria-pressed="${i===G.lv}">${n}<small>${c?c+"개 배치":"배치 없음"}</small></button>`).join("");
+  const t=new Date(),n=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),on=[];for(let d=1;d<=n;d++)on.push(!!store.done[iso(new Date(t.getFullYear(),t.getMonth(),d))]);
+  $("rec").innerHTML=`${t.getMonth()+1}월 완료 ${on.filter(Boolean).length}일<span aria-hidden="true">${on.map(v=>`<i${v?' class="on"':""}></i>`).join("")}</span>`;
   $("snd").setAttribute("aria-pressed",store.sound);$("snd").textContent=store.sound?"소리 켜짐":"소리 꺼짐"}
 $("lv").onclick=e=>{const b=e.target.closest("button");if(b){load(today(),+b.id.slice(2));$("play").scrollIntoView({block:"nearest"})}};
 $("snd").onclick=()=>{store.sound=!store.sound;save();side();beep("put")};
