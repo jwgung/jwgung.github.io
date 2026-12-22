@@ -4,6 +4,7 @@
 
 - 플레이: https://jwgung.github.io/rolling-hedgehogs/
 - 굴리기: 조각 밀기, 화살표 누르기, 방향키
+- 시점 변경: 보드 오른쪽 위 버튼(기본, 탑뷰, 쿼터뷰)
 - 되돌리기: 버튼 또는 Ctrl+Z
 
 | 파일 | 내용 |

@@ -1,4 +1,4 @@
-const fs=require('fs'),{JSDOM}=require('jsdom'),{createCanvas}=require('@napi-rs/canvas');const D=__dirname+'/../';
+const fs=require('fs'),{JSDOM}=require('jsdom'),{createCanvas}=require('@napi-rs/canvas');const D=__dirname+"/../";
 function boot({w=374,h=400,store={},lang='ko-KR'}={}){
   const errs=[];const html=fs.readFileSync(D+'index.html','utf8').replace(/<script src[^]*?<\/script>/g,'').replace(/<link[^>]*>/g,'');
   const dom=new JSDOM(html,{url:'https://example.test/',runScripts:'outside-only',pretendToBeVisual:false});const W=dom.window;
@@ -11,7 +11,7 @@ function boot({w=374,h=400,store={},lang='ko-KR'}={}){
   // 크기를 먼저 정한 캔버스에 문맥을 붙이기 위해 width 변경 시 새 캔버스를 만든다
   W.addEventListener('error',e=>errs.push(e.message));
   const src=['engine','puzzles','draw','game'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n;\n').replace("const cv=$('cv'),g=cv.getContext('2d');","const cv=$('cv');let g=new Proxy({},{get:(_,k)=>{const c=cv.getContext('2d'),v=c[k];return typeof v==='function'?v.bind(c):v},set:(_,k,v)=>{cv.getContext('2d')[k]=v;return true}});");
-  W.setInterval=()=>0;W.eval(src+';window.T={PUZZLES,solve,flat,roll,makeView,FULL,pieceBox,blocked,OLD300,OLD60,SIZES}');
+  W.setInterval=()=>0;W.eval(src+';window.T={PUZZLES,solve,flat,roll,makeView,FULL,pieceBox,blocked,OLD300,OLD60,SIZES,PITCH}');
   const run=(ms,dt=30)=>{const end=now+ms;while(now<end){now+=dt;const q=raf;raf=[];q.forEach(f=>f(now))}};
   const $=i=>W.document.getElementById(i);
   return {W,$,run,errs,key:(k,o={})=>W.document.dispatchEvent(new W.KeyboardEvent('keydown',{key:k,bubbles:true,...o})),
@@ -52,6 +52,12 @@ if(require.main===module)(()=>{
  r=boot();r.run(40);{const m={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};const sw=d=>{r.ptr('pointerdown',180,250);r.ptr('pointermove',180+m[d][0]*30,250+m[d][1]*30);r.ptr('pointermove',180+m[d][0]*70,250+m[d][1]*70);r.ptr('pointerup',180+m[d][0]*70,250+m[d][1]*70)};r.key(K[s[0]]);r.run(60);sw(s[1]);r.run(700);ok('swipe during roll',r.S().m[0]===s.slice(0,2));sw(s[2]);r.run(700);ok('swipe win',!r.$('win').hidden)}
  r=boot({store:{at:{i:320}}});r.run(40);r.key('ArrowDown');r.run(60);r.key('ArrowUp');r.run(900);ok('key during bump',r.S().m[320]==='U');
  r=boot({lang:'en-US'});r.run(50);ok('english',r.$('title').textContent==='Rolling Hedgehogs'&&!/[가-힣]/.test(r.W.document.querySelector('main').textContent.replace('한국어','')));r.$('lang').click();ok('to korean',r.$('title').textContent==='데굴데굴 고슴도치');r.$('snd').click();ok('sound off',r.S().snd===0);
+ // 시점 변경: 저장, 복원, 바뀐 시점에서 화살표 누르기, 굴리는 중 전환
+ r=boot();r.run(50);for(const [i,n] of [[1,'탑뷰'],[2,'쿼터뷰'],[0,'기본']]){r.$('view').click();r.run(600);r.shot('view'+i);ok('view '+n,r.S().v===i&&r.$('view').textContent===n)}
+ for(const v of [1,2]){r=boot();r.run(50);for(let i=0;i<v;i++)r.$('view').click();r.run(600);const w=r.W.localStorage.getItem('rolling-hedgehogs-3');r=boot({store:{'rolling-hedgehogs-3':w}});r.run(50);ok('view kept',r.S().v===v);
+  const b=T.pieceBox(T.makeView(r.w,r.h,T.FULL,T.PITCH[v]),T.flat(T.PUZZLES[0].cells).map(c=>({c}))),x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,p={U:[x,b[1]-12],D:[x,b[3]+12],L:[b[0]-12,y],R:[b[2]+12,y]}[s[0]];r.ptr('pointerdown',...p);r.ptr('pointerup',...p);r.run(300);ok('tap in view '+v,r.S().m[0]===s[0]);
+  r.key(K[s[1]]);r.run(60);r.$('view').click();r.run(900);ok('view during roll',r.S().m[0]===s.slice(0,2)&&r.S().v===(v+1)%3&&!r.errs.length)}
+ r=boot({store:{'rolling-hedgehogs-3':'{"v":9}'}});r.run(50);ok('bad view',r.$('view').textContent==='기본');
  // 빠른 연속 입력
  r=boot();r.run(50);for(const d of s){r.key(K[d])}r.run(1500);ok('queued keys',!r.$('win').hidden||s.length>3);ok('no errors',!g.errs.length&&!r.errs.length);
  console.log('pass',pass,'fail',fail);
