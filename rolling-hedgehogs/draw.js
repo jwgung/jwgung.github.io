@@ -160,7 +160,7 @@ function drawScene(g,v,st,layers){
   g.beginPath();for(const b of st.balls){const [x,y,z]=b.c;ring(x+.1+z*.2,y+.06+z*.1,0,.47,16).forEach((p,i)=>{const s=v.p(...p);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])});g.closePath()}g.fillStyle='#1d3a1652';g.fill();
   const front=(p,b)=>b.c[1]*v.cs+b.c[2]*v.sn>p[1]*v.cs+.05;
   const holes=(st.bad||[]).map(p=>({p,bad:st.alert&&st.alert[p]}))
-    .map(h=>{const c=v.p(h.p[0],h.p[1]-.02,.12);return {...h,x:c[0],y:c[1],r:c[2]*.46}}).filter(h=>st.balls.some(b=>front(h.p,b)&&near(v,b,h,.62)));
+    .map(h=>{const c=v.p(h.p[0],h.p[1]-.02,.12);return {...h,x:c[0],y:c[1],r:c[2]*.46}}).filter(h=>st.balls.some(b=>front(h.p,b)&&near(v,b,h,.8)));
   const things=[...st.balls.map((b,i)=>({y:b.c[1],d:b.c[1]*v.cs+b.c[2]*v.sn,f:()=>veil(g,v,b,holes,q=>hog(q,v,b,i,rot,nod,st.mood||(st.blink===i%3?'blink':'')))})),...(st.bad||[]).map(p=>({y:p[1],d:p[1]*v.cs-.3,f:()=>badger(g,v,p[0],p[1],st.alert&&st.alert[p]||0)}))].sort((a,b)=>a.d-b.d);
   if(st.mom)mother(g,v,st.mom.wave||0,st.mom.mood);things.filter(t=>t.y<-1.02).forEach(t=>t.f());L.far();things.filter(t=>t.y>=-1.02).forEach(t=>t.f());L.near();
   for(const h of holes){g.lineWidth=v.k*.045;g.setLineDash([v.k*.13,v.k*.1]);g.lineCap='round';g.strokeStyle=h.bad?'#ff4a2e':'#fffdf6';g.beginPath();g.arc(h.x,h.y,h.r,0,7);g.stroke();g.setLineDash([])}
