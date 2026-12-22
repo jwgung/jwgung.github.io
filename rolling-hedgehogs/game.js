@@ -1,6 +1,7 @@
 // 진행, 입력, 저장, 소리
 {
-const $=id=>document.getElementById(id), LEVEL=60;
+const $=id=>document.getElementById(id);
+const START=SIZES.map((_,l)=>SIZES.slice(0,l).reduce((a,b)=>a+b,0)), levelOf=i=>START.filter(a=>a<=i).length-1;
 const TX={
  ko:{title:'데굴데굴 고슴도치',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',on:'소리 켜짐',off:'소리 꺼짐',
   name:(l,n)=>`${l}단계 ${n}번`,level:l=>`${l}단계`,solved:'푼 문제',
@@ -16,14 +17,14 @@ const TX={
   board:'Game board. Roll the hedgehogs with the arrow keys.',how:[['Goal','Get over the low hedge to Mom.'],['Roll','The piece tips over once, the way you push.'],['Badgers','Never land on one. Between the legs is fine.']]}
 };
 const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-// 저장: i 현재 문제, m 풀던 기록, s 푼 문제
-const KEY='rolling-hedgehogs-2';let S={i:0,m:{},s:{},snd:1,lang:''};
-try{const o=JSON.parse(localStorage.getItem(KEY)),old=!o&&JSON.parse(localStorage.getItem('rolling-hedgehogs-1'));
-  if(o&&typeof o==='object')S={...S,...o};
-  else if(old&&typeof old==='object'){const move=m=>Object.fromEntries(Object.entries(m||{}).filter(([k])=>FIRST60[k]>=0).map(([k,v])=>[FIRST60[k],v]));S={...S,i:FIRST60[old.i]||0,m:move(old.m),s:move(old.s),snd:old.snd,lang:old.lang}}
+// 저장: i 현재 문제, m 풀던 기록, s 푼 문제. 문제 번호가 바뀌어도 기록이 유지되도록 문제 내용(id)으로 저장한다
+const KEY='rolling-hedgehogs-3';let S={i:0,m:{},s:{},snd:1,lang:''};
+const numbered=(o,at)=>{const map=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[at(k),v]).filter(([k])=>k>=0));return {i:Math.max(0,at(o.i)??0),m:map(o.m),s:map(o.s),snd:o.snd??1,lang:o.lang}};
+try{const read=k=>{const o=JSON.parse(localStorage.getItem(k));return o&&typeof o==='object'?o:null},no=new Map(PUZZLES.map((p,i)=>[p.id,i]));let o;
+  if(o=read(KEY))S=numbered(o,k=>no.get(k)??-1);else if(o=read('rolling-hedgehogs-2'))S=numbered(o,k=>OLD300[k]??-1);else if(o=read('rolling-hedgehogs-1'))S=numbered(o,k=>OLD60[k]??-1);
 }catch(e){}
 if(!PUZZLES[S.i])S.i=0;if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{const ids=m=>Object.fromEntries(Object.entries(m).filter(([,v])=>v).map(([k,v])=>[PUZZLES[k].id,v]));try{localStorage.setItem(KEY,JSON.stringify({...S,i:PUZZLES[S.i].id,m:ids(S.m),s:ids(S.s)}))}catch(e){}};
 const t=()=>TX[S.lang], calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 
 let P,cells,M,log,idle=null,winAt=0,anim=null,mark=null,hint=null,alert={},drag=null,tipKey='tip',queue=[],wait=null;
@@ -77,7 +78,7 @@ function load(i,replay){
   if(replay)for(const d of String(S.m[i]||'')){if(!DIR[d]||!free(d)||won(cells))break;step(d);log+=d}
   if(won(cells)){load(i);return}
   S.m[i]=log;
-  $('name').textContent=t().name(Math.floor(i/LEVEL)+1,i%LEVEL+1);$('prev').disabled=!i;$('next').disabled=i===PUZZLES.length-1;
+  $('name').textContent=t().name(levelOf(i)+1,i-START[levelOf(i)]+1);$('prev').disabled=!i;$('next').disabled=i===PUZZLES.length-1;
   if(i===0)hint=solve(cells,P.bad)[0];say('tip');info();save();paint();
 }
 function move(d,from=0){                       // 굴리기 시도. 막히면 조금 기울었다가 돌아온다
@@ -112,14 +113,14 @@ document.addEventListener('keydown',e=>{if($('list').open)return;const d={ArrowU
 $('undo').onclick=undo;$('reset').onclick=()=>load(S.i);$('again').onclick=()=>load(S.i);
 const help=()=>{if(anim){wait=help;return}if(won(cells))return;hint=solve(cells,P.bad)[0];say('hinted');save();paint()};$('hint').onclick=help;
 $('go').onclick=$('next').onclick=()=>{if(S.i<PUZZLES.length-1)load(S.i+1,true)};$('prev').onclick=()=>{if(S.i)load(S.i-1,true)};
-$('open').onclick=()=>{tab=Math.floor(S.i/LEVEL);list();$('list').showModal();const c=$('lv').querySelector('[aria-current]');c&&c.scrollIntoView&&c.scrollIntoView({block:'center'})};
+$('open').onclick=()=>{tab=levelOf(S.i);list();$('list').showModal();const c=$('lv').querySelector('[aria-current]');c&&c.scrollIntoView&&c.scrollIntoView({block:'center'})};
 $('shut').onclick=()=>$('list').close();$('list').onclick=e=>{if(e.target===$('list'))$('list').close()};
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('list').close();load(+b.dataset.i,true)}};
 $('snd').onclick=()=>{S.snd=S.snd?0:1;save();words();if(S.snd)sound.roll()};$('lang').onclick=()=>{S.lang=S.lang==='ko'?'en':'ko';save();words()};
 const solved=()=>Object.keys(S.s).length;
 function list(){$('sum').textContent=t().done(solved());
-  $('tabs').innerHTML=Array.from({length:PUZZLES.length/LEVEL},(_,l)=>`<button type="button" class="b" data-l="${l}" aria-pressed="${l===tab}">${t().level(l+1)}</button>`).join('');
-  $('lv').innerHTML=Array.from({length:LEVEL},(_,n)=>{const i=tab*LEVEL+n;return `<button type="button" data-i="${i}"${i===S.i?' aria-current="true"':''}${S.s[i]?' class="ok"':''} aria-label="${t().name(tab+1,n+1)}${S.s[i]?', '+t().solved:''}"><b>${n+1}</b>${S.s[i]?icon('ok'):''}</button>`}).join('')}
+  $('tabs').innerHTML=SIZES.map((_,l)=>`<button type="button" class="b" data-l="${l}" aria-pressed="${l===tab}">${t().level(l+1)}</button>`).join('');
+  $('lv').innerHTML=Array.from({length:SIZES[tab]},(_,n)=>{const i=START[tab]+n;return `<button type="button" data-i="${i}"${i===S.i?' aria-current="true"':''}${S.s[i]?' class="ok"':''} aria-label="${t().name(tab+1,n+1)}${S.s[i]?', '+t().solved:''}"><b>${n+1}</b>${S.s[i]?icon('ok'):''}</button>`}).join('')}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.l;list();$('tabs').children[tab].focus()}};
 
 // 그림 설명: 게임과 같은 그리기 코드를 쓴다
@@ -135,7 +136,7 @@ function words(){const x=t();$('count').innerHTML=icon('ok')+`<span>${x.solved}<
   $('snd').innerHTML=icon(S.snd?'on':'off');$('snd').setAttribute('aria-label',S.snd?x.on:x.off);$('snd').title=S.snd?x.on:x.off;$('snd').setAttribute('aria-pressed',!!S.snd);
   $('lang').innerHTML=icon('globe')+`<span>${x.lang}</span>`;for(const id of ['prev','next'])$(id).setAttribute('aria-label',x[id]);
   $('go').innerHTML=`<span>${x.next}</span>`+icon('next');$('again').innerHTML=icon('reset')+`<span>${x.again}</span>`;$('lt').textContent=x.list;$('shut').setAttribute('aria-label',x.close);
-  $('name').textContent=x.name(Math.floor(S.i/LEVEL)+1,S.i%LEVEL+1);say(tipKey);info();how();if($('list').open)list();
+  $('name').textContent=x.name(levelOf(S.i)+1,S.i-START[levelOf(S.i)]+1);say(tipKey);info();how();if($('list').open)list();
   if(!$('win').hidden){$('wt').textContent=x.win;$('wr').textContent=x.done(solved())}
 }
 load(S.i,true);words();resize();
