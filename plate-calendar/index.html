@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>펜토미노 달력</title>
-<meta name="claude:search" content="펜토미노 달력 퍼즐 웹게임. 월·일·요일 세 칸만 남기고 펜토미노 조각 10개로 9×6 달력 보드를 모두 덮는다. 드래그, 회전, 뒤집기로 조작하고 목표는 항상 오늘 날짜이며 난이도, 힌트, 완료 기록을 제공한다. Pentomino calendar puzzle, puzzle-a-day, daily date puzzle.">
+<meta name="claude:search" content="펜토미노 달력 퍼즐 웹게임. 월·일·요일 세 칸만 남기고 펜토미노 조각 10개로 9×6 달력 보드를 모두 덮는다. 드래그, 회전, 뒤집기로 조작하고 목표는 항상 오늘 날짜이며 난이도와 힌트를 제공한다. Pentomino calendar puzzle, puzzle-a-day, daily date puzzle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -47,13 +47,7 @@ header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between
 aside{display:grid;gap:26px;align-content:start}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.b small{display:block;font-weight:400;font-size:13px}
 .snd{width:100%;margin-top:10px}
-#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
-#cal span{font-size:13px;color:var(--soft)}
-#cal b{height:40px;line-height:38px;border-radius:8px;font-weight:400;position:relative}
-#cal b[aria-current]{background:var(--sun);color:#17363b;font-weight:600}
-#cal .done::after{content:"";position:absolute;left:50%;bottom:4px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:currentColor}
-.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.nav h2{margin:0}.nav .b{width:46px;font-size:20px}
-ul{margin:0;padding-left:18px;font-size:15px}li{margin-bottom:4px}.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+ul{margin:0;padding-left:18px;font-size:15px}li{margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
 </style></head><body>
 <main>
@@ -69,7 +63,6 @@ ul{margin:0;padding-left:18px;font-size:15px}li{margin-bottom:4px}.note{font-siz
 </section>
 <aside>
 <section><h2>난이도</h2><div class="seg" id="lv"></div><button class="b snd" id="snd" aria-pressed="true">소리 켜짐</button></section>
-<section><div class="nav"><button class="b" id="pm" aria-label="이전 달">‹</button><h2 id="ym"></h2><button class="b" id="nm" aria-label="다음 달">›</button></div><div id="cal"></div><p class="note">완료한 날짜에는 밑줄이 표시됩니다. 기록은 이 브라우저에만 저장됩니다.</p></section>
 <section><h2>규칙과 조작</h2><ul>
 <li>목표 월·일·요일 세 칸만 남기고 조각 10개를 모두 놓으면 완료됩니다. 글자가 없는 빈칸도 덮어야 합니다.</li>
 <li>목표는 항상 오늘 날짜이며 자정이 지나면 새 문제로 바뀝니다. 풀던 문제는 완료할 때까지 유지됩니다.</li>
@@ -117,9 +110,9 @@ function solve(holes,fixed,rand){
 const KEY="pentomino-calendar-v1",pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const today=()=>iso(new Date());
-let store={done:{},sound:true,lv:1,games:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)store={...store,...s}}catch{}
-let G=null,sel=-1,drag=null,kb=null,bad=[],month=null,cs=40,bx=0,by=0,slots=[];
+let store={sound:true,lv:1,games:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.games){delete s.done;store={...store,...s}}}catch{}
+let G=null,sel=-1,drag=null,kb=null,bad=[],cs=40,bx=0,by=0,slots=[];
 const TIP=matchMedia("(pointer:coarse)").matches?"조각을 누르면 회전, 스와이프하면 그 방향으로 뒤집기입니다.":"조각을 클릭하면 회전, 오른쪽 클릭하면 뒤집기입니다.";
 const save=()=>{const k=G.date+"/"+G.lv,g=store.games;delete g[k];g[k]=G;const ks=Object.keys(g);while(ks.length>40)delete g[ks.shift()];store.lv=G.lv;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}};
 const placed=()=>G.p.map((q,k)=>[k,q.o,q.x,q.y]).filter(q=>G.p[q[0]].x!=null);
@@ -137,7 +130,7 @@ function load(date,lv,fresh){
     G={date,lv,p:PCS.map(()=>({o:Math.floor(r()*8),x:null,y:null})),t:0,hints:0,win:false,undo:[]};
     if(n)for(const[k,o,x,y]of shuffle(solve(goalOf(date),[],r),r).slice(0,n))G.p[k]={o,x,y,lock:1};
   }
-  sel=-1;kb=null;bad=[];drag=null;month=parse(date);month.setDate(1);
+  sel=-1;kb=null;bad=[];drag=null;
   const d=parse(date);
   $("goal").innerHTML=[d.getMonth()+1+"월",d.getDate()+"일",WD[d.getDay()]+"요일"].map(t=>`<span>${t}</span>`).join("");
   const g=goalOf(date);[...$("board").children].forEach((e,i)=>e.classList.toggle("t",g.includes(i)));
@@ -151,7 +144,7 @@ function check(){
   const m=occ(),g=goalOf(G.date),left=CELLS.map((_,i)=>i).filter(i=>i!==BLOCK&&m[i]==null);
   if(left.every(i=>g.includes(i))){
     G.win=true;G.late=G.date!==today();sel=-1;kb=null;
-    const D=store.done[G.date]??={},b=D[G.lv];if(!b||G.hints<b.h||G.hints===b.h&&G.t<b.t)D[G.lv]={t:Math.round(G.t),h:G.hints};
+    
     save();side();draw();say("목표 날짜만 남았습니다.",true);beep("win");
     if(!calm)els.forEach((e,k)=>{const[h,w]=dim(OR[k][G.p[k].o]);e.g.style.transformOrigin=`${w/2}px ${h/2}px`;e.g.animate([{transform:"none"},{transform:"scale(.86)"},{transform:"none"}],{duration:380,delay:k*45})});
   }else say(`조각을 모두 놓았지만 남은 칸이 목표와 다릅니다. 남은 칸: ${left.map(label).join(", ")}`)}
@@ -304,14 +297,8 @@ const fmt=t=>{t=Math.floor(t);return(t>=3600?Math.floor(t/3600)+":"+pad(Math.flo
 const clock=()=>$("time").textContent=fmt(G.t);
 function side(){
   $("lv").innerHTML=LV.map(([n,c],i)=>`<button class="b" id="lv${i}" aria-pressed="${i===G.lv}">${n}<small>${c?c+"개 배치":"배치 없음"}</small></button>`).join("");
-  const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate();
-  $("ym").textContent=`${y}년 ${m+1}월`;
-  let h=[...WD].map(d=>`<span>${d}</span>`).join("")+"<i></i>".repeat(month.getDay());
-  for(let d=1;d<=n;d++){const s=iso(new Date(y,m,d)),k=store.done[s];h+=`<b id="d${s}" class="${k?"done":""}"${s===today()?' aria-current="date"':""} aria-label="${m+1}월 ${d}일${k?", 완료":""}">${d}</b>`}
-  $("cal").innerHTML=h;
   $("snd").setAttribute("aria-pressed",store.sound);$("snd").textContent=store.sound?"소리 켜짐":"소리 꺼짐"}
 $("lv").onclick=e=>{const b=e.target.closest("button");if(b){load(today(),+b.id.slice(2));$("play").scrollIntoView({block:"nearest"})}};
-$("pm").onclick=()=>{month.setMonth(month.getMonth()-1);side()};$("nm").onclick=()=>{month.setMonth(month.getMonth()+1);side()};
 $("snd").onclick=()=>{store.sound=!store.sound;save();side();beep("put")};
 $("rot").onclick=()=>rotate(sel);$("flip").onclick=()=>mirror(sel);$("undo").onclick=undo;$("hint").onclick=hint;
 $("reset").onclick=()=>{if(G.win)return load(today(),G.lv,true);if(!G.p.some(q=>q.x!=null&&!q.lock))return say("보드에 놓은 조각이 없습니다.");push();G.p.forEach(q=>{if(!q.lock)q.x=q.y=null});sel=-1;kb=null;say("놓은 조각을 모두 보관함으로 옮겼습니다. 되돌리기로 취소할 수 있습니다.");after()};
