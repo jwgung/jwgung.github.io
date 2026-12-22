@@ -11,7 +11,7 @@ function makeView(w,h,pts){                    // pts: 화면에 꼭 들어와�
   const k=Math.min(w/(x1-x0),h/(y1-y0)),ox=w/2-k*(x0+x1)/2,oy=h/2-k*(y0+y1)/2;
   return {w,h,k,p:(x,y,z=0)=>{const r=raw(x,y,z);return [ox+k*r[0],oy+k*r[1],k*r[2]]}};
 }
-const FULL=[[-1.7,7.7,-.4],[7.7,7.7,-.4],[-1.6,-1.6,.95],[7.6,-1.6,.95],[3.5,-3.55,2.1],[3.5,-4,0]];
+const FULL=[[-1.7,7.7,-.4],[7.7,7.7,-.4],[-1.6,-1.6,.95],[7.6,-1.6,.95],[3.5,-3.55,2.6],[3.5,-4,0]];
 
 function poly(g,v,pts,fill){g.beginPath();pts.forEach((p,i)=>{const s=v.p(...p);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])});g.closePath();if(fill){g.fillStyle=fill;g.fill()}}
 const ring=(x,y,z,r,n=26)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(i/n*6.2832),y+r*Math.sin(i/n*6.2832),z]);
