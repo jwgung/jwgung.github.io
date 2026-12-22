@@ -6,5 +6,17 @@
 - 회전: 조각 클릭(탭)
 - 뒤집기: 조각 오른쪽 클릭, 또는 스와이프(밀어낸 방향으로 반전, 마우스와 터치 공통)
 - 배치: 드래그 앤 드롭
+- 언어: 브라우저 언어에 따라 한국어 또는 영어로 표시, 화면 위쪽 버튼으로 전환
 
 `index.html` 단일 파일로 구성되며 빌드 과정이 없습니다. 파일을 브라우저에서 바로 열어 실행할 수 있습니다.
+
+## Pentomino Calendar
+
+A web puzzle: cover the calendar board with 10 pentomino pieces and leave only today's month, day and weekday uncovered.
+
+- Play: https://jwgung.github.io/plate-calendar/
+- Rotate: click or tap a piece
+- Flip: right-click a piece, or swipe it in the direction to flip
+- Place: drag and drop
+
+The page follows the browser language (Korean or English), with a switch at the top. It is a single `index.html` with no build step.
