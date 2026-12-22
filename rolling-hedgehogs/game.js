@@ -56,7 +56,7 @@ function paint(){if(!due)due=requestAnimationFrame(frame)}
 function frame(now){
   due=0;if(!view)return;let d=null,q=0;
   if(anim){const k=anim.ms?Math.min(1,Math.max(0,(now-anim.t0)/anim.ms)):1;
-    d=anim.d;q=anim.f(k);if(k>=1){const e=anim.end;anim=null;d=null;q=0;e&&e();if(!anim&&wait){const w=wait;wait=null;w()}if(anim){d=anim.d;q=anim.f(0)}}}
+    d=anim.d;q=anim.f(k);if(k>=1){const e=anim.end;anim=null;d=null;q=0;e&&e();if(!anim&&wait){const w=wait;wait=null;queue=[];w()}else if(!anim&&queue.length&&!won(cells))move(queue.shift());if(anim){d=anim.d;q=anim.f(0)}}}
   else if(drag&&drag.d){d=drag.d;q=drag.q}
   const over=won(cells),st={...posed(d,q),bad:P.bad,alert,mark,happy:over};
   if(!anim&&!drag&&!over){st.arrows={};for(const k in DIR)if(free(k))st.arrows[k]=hint===k?'hint':'on';if(hint&&!mark)st.mark={cells:landing(hint),ok:true};st.pulse=calm()?1.57:now/170}
@@ -83,7 +83,7 @@ function move(d,from=0){                       // 굴리기 시도. 막히면 �
     const back=()=>play(d,.3,0,170,()=>{mark=null;alert={};paint()});from>.2?play(d,from,.3,40,back):play(d,from,.3,130,back);return}
   mark={cells:landing(d),ok:true};const auto=S.i===0;hint=null;
   play(d,from,Math.PI/2,260*(1-from/2.2),()=>{step(d);log+=d;S.m[S.i]=log;mark=null;sound.roll();if(tipKey!=='tip')say('tip');
-    if(won(cells))finish();else{if(auto)hint=solve(cells,P.bad)[0];if(queue.length)move(queue.shift())}info();save();paint()});
+    if(won(cells)){queue=[];finish()}else if(auto)hint=solve(cells,P.bad)[0];info();save();paint()});
 }
 function undo(){if(anim){wait=undo;return}if(!log||won(cells))return;const d=BACK[log.slice(-1)];hint=null;say('tip');
   play(d,0,Math.PI/2,200,()=>{step(d);log=log.slice(0,-1);S.m[S.i]=log;sound.roll();if(S.i===0)hint=solve(cells,P.bad)[0];info();save();paint()})}
@@ -95,11 +95,11 @@ function finish(){
 
 // 입력: 밀기(끌기)와 화살표 누르기
 const local=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{if(anim||won(cells)||e.button||drag)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,p:local(e),t:performance.now(),d:null,q:0}});
+cv.addEventListener('pointerdown',e=>{if(won(cells)||e.button||drag)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,p:local(e),t:performance.now(),d:null,q:0}});
 cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const [x,y]=local(e),dx=x-drag.p[0],dy=y-drag.p[1],far=Math.max(Math.abs(dx),Math.abs(dy));
-  if(!drag.d||far<14){drag.d=far<7?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U');mark=null}
-  if(drag.d){const [vx,vy]=DIR[drag.d],k=Math.max(0,Math.min(1,(dx*vx+dy*vy)/(view.k*1.9)));drag.ok=free(drag.d);drag.k=k;drag.q=drag.ok?k*1.5:Math.min(.3,k*.6);mark={cells:landing(drag.d),ok:drag.ok}}paint()});
-const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const w=drag;drag=null;mark=null;if(e.type==='pointercancel'){w.q?play(w.d,w.q,0,120):paint();return}
+  if(!drag.d||far<14){drag.d=far<7?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U');if(!anim)mark=null}
+  if(drag.d){const [vx,vy]=DIR[drag.d],k=Math.max(0,Math.min(1,(dx*vx+dy*vy)/(view.k*1.9)));drag.ok=free(drag.d);drag.k=k;if(anim){drag.q=0;return}drag.q=drag.ok?k*1.5:Math.min(.3,k*.6);mark={cells:landing(drag.d),ok:drag.ok}}paint()});
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const w=drag;drag=null;if(!anim)mark=null;if(anim){if(e.type!=='pointercancel'&&w.d&&w.k>.1)move(w.d);return}if(e.type==='pointercancel'){w.q?play(w.d,w.q,0,120):paint();return}
   if(w.d){const quick=performance.now()-w.t<260;if(w.k>.36||(quick&&w.k>.1))move(w.d,w.q);else play(w.d,w.q,0,120);return}
   const [x,y]=w.p,b=pieceBox(view,posed().balls),out={L:b[0]-x,R:x-b[2],U:b[1]-y,D:y-b[3]};const d=Object.keys(out).sort((p,q)=>out[q]-out[p])[0];if(out[d]>0)move(d);else paint()};
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
