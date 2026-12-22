@@ -7,11 +7,11 @@ function boot({w=374,h=400,store={},lang='ko-KR'}={}){
   W.HTMLCanvasElement.prototype.getContext=function(){this._c=this._c||createCanvas(this.width,this.height);if(this._c.width!==this.width||this._c.height!==this.height)this._c=createCanvas(this.width,this.height);const g=this._c.getContext('2d');if(!g._w){g._w=1;const o=g.drawImage.bind(g);g.drawImage=(s,...a)=>o(s._c||s,...a)}return g};
   const size=function(k){return function(){return this.id==='cv'?k?h:w:k?78:112}};Object.defineProperty(W.HTMLCanvasElement.prototype,'clientWidth',{get:size(0)});Object.defineProperty(W.HTMLCanvasElement.prototype,'clientHeight',{get:size(1)});
   W.devicePixelRatio=2;W.ResizeObserver=class{constructor(f){this.f=f}observe(){}};W.HTMLDialogElement.prototype.showModal=function(){this.open=true};W.HTMLDialogElement.prototype.close=function(){this.open=false};
-  W.HTMLCanvasElement.prototype.setPointerCapture=()=>{};
+  W.HTMLCanvasElement.prototype.setPointerCapture=()=>{};W.setInterval=()=>0;
   // 크기를 먼저 정한 캔버스에 문맥을 붙이기 위해 width 변경 시 새 캔버스를 만든다
   W.addEventListener('error',e=>errs.push(e.message));
   const src=['engine','puzzles','draw','game'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n;\n').replace("const cv=$('cv'),g=cv.getContext('2d');","const cv=$('cv');let g=new Proxy({},{get:(_,k)=>{const c=cv.getContext('2d'),v=c[k];return typeof v==='function'?v.bind(c):v},set:(_,k,v)=>{cv.getContext('2d')[k]=v;return true}});");
-  W.eval(src+';window.T={PUZZLES,solve,flat,roll,makeView,FULL,pieceBox,blocked,FIRST60}');
+  W.setInterval=()=>0;W.eval(src+';window.T={PUZZLES,solve,flat,roll,makeView,FULL,pieceBox,blocked,FIRST60}');
   const run=(ms,dt=30)=>{const end=now+ms;while(now<end){now+=dt;const q=raf;raf=[];q.forEach(f=>f(now))}};
   const $=i=>W.document.getElementById(i);
   return {W,$,run,errs,key:(k,o={})=>W.document.dispatchEvent(new W.KeyboardEvent('keydown',{key:k,bubbles:true,...o})),
