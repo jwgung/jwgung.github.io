@@ -36,7 +36,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap
 .pc.sel{z-index:5}.pc.sel .o{stroke:#fff;stroke-width:.11}.pc.bad .o{stroke:var(--red);stroke-width:.13}
 .pc .o{stroke:#0000;stroke-width:0}
 #ghost{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;overflow:visible;z-index:1}
-.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
 .b{min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;line-height:1.25;padding:4px;cursor:pointer}
 .b{display:flex;align-items:center;justify-content:center;gap:7px}.b[hidden]{display:none}.i{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#lang{display:flex;align-items:center;gap:5px}#lang .i{width:17px;height:17px}
 .b:hover{background:var(--deep)}.b:disabled{opacity:.45;cursor:default}
@@ -54,7 +54,7 @@ aside{display:grid;gap:26px;align-content:start}
 #how{display:grid;gap:8px}#how div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}#how svg{display:block;width:120px;height:66px;background:var(--deep);border-radius:10px}#how b{display:block;font-size:17px;line-height:1.3}#how span{display:block;font-size:15px;line-height:1.4;color:var(--soft)}#note{margin:12px 0 0;font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-rot" viewBox="0 0 24 24"><path d="M19.6 13.5A7.8 7.8 0 1 1 17.8 6.6L20 8.8M20 4v4.8h-4.8"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v3M12 10.5v3M12 18v3M8.5 7v10H3zM15.5 7v10H21z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h10a5 5 0 0 1 0 10H9"/></symbol><symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21.5h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0 0 12 3z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6V3.5h6V6M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/></symbol><symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"/></symbol><symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16.2 9.7l4.6 4.6M20.8 9.7l-4.6 4.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.3 12h17.4M12 3c3.6 3.5 3.6 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol><symbol id="i-lv0" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600" opacity=".3"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv1" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv2" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-rot" viewBox="0 0 24 24"><path d="M19.6 13.5A7.8 7.8 0 1 1 17.8 6.6L20 8.8M20 4v4.8h-4.8"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h10a5 5 0 0 1 0 10H9"/></symbol><symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21.5h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0 0 12 3z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6V3.5h6V6M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/></symbol><symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"/></symbol><symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16.2 9.7l4.6 4.6M20.8 9.7l-4.6 4.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.3 12h17.4M12 3c3.6 3.5 3.6 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol><symbol id="i-lv0" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600" opacity=".3"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv1" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv2" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600"/></symbol></svg>
 <main>
 <section id="play">
 <header><h1 data-t="h1">펜토미노 달력</h1><button id="lang" lang="en"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>English</span></button><div id="goal" class="do"></div><div id="time" class="do">0:00</div></header>
@@ -63,7 +63,7 @@ aside{display:grid;gap:26px;align-content:start}
 <div id="tray"></div>
 <div id="win" hidden><p class="do" data-t="win">퍼즐 완료</p><p id="res"></p><div><button class="b main" id="again"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span></span></button></div></div>
 </div>
-<div class="bar"><button class="b" id="rot"><svg class="i" aria-hidden="true"><use href="#i-rot"/></svg><span data-t="rot">회전</span></button><button class="b" id="flip"><svg class="i" aria-hidden="true"><use href="#i-flip"/></svg><span data-t="flip">뒤집기</span></button><button class="b" id="undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="undo">되돌리기</span></button><button class="b" id="hint"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg><span data-t="hint">힌트</span></button><button class="b" id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset">초기화</span></button></div>
+<div class="bar"><button class="b" id="rot"><svg class="i" aria-hidden="true"><use href="#i-rot"/></svg><span data-t="rot">회전</span></button><button class="b" id="undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="undo">되돌리기</span></button><button class="b" id="hint"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg><span data-t="hint">힌트</span></button><button class="b" id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset">초기화</span></button></div>
 <p id="msg" role="status" aria-live="polite"></p>
 </section>
 <aside>
@@ -82,7 +82,7 @@ const BLOCK=53;
 /* ---------- 문구 (한국어·영어) ---------- */
 const COARSE=matchMedia("(pointer:coarse)").matches;
 const TX={
-ko:{title:"펜토미노 달력",h1:"펜토미노 달력",win:"퍼즐 완료",rot:"회전",flip:"뒤집기",undo:"되돌리기",hint:"힌트",reset:"초기화",level:"난이도",rules:"하는 방법",
+ko:{title:"펜토미노 달력",h1:"펜토미노 달력",win:"퍼즐 완료",rot:"회전",undo:"되돌리기",hint:"힌트",reset:"초기화",level:"난이도",rules:"하는 방법",
  lv:["쉬움","보통","어려움"],pre:n=>n?n+"개 배치":"배치 없음",on:"소리 켜짐",off:"소리 꺼짐",again:"다시 풀기",late:"오늘의 문제 풀기",other:"English",
  play:"게임",goal:"목표 날짜",time:"경과 시간",board:"9열 6행 달력 보드",tray:"조각 보관함",
  mon:m=>m+1+"월",day:d=>d+"일",wd:w=>"일월화수목금토"[w]+"요일",bm:m=>m+1+"월",bw:w=>"일월화수목금토"[w],blank:"빈칸",
@@ -92,11 +92,11 @@ ko:{title:"펜토미노 달력",h1:"펜토미노 달력",win:"퍼즐 완료",rot
  solved:()=>"완료한 문제입니다.",left:()=>"목표 날짜만 남았습니다.",wrong:a=>`조각을 모두 놓았지만 남은 칸이 목표와 다릅니다. 남은 칸: ${a.map(label).join(", ")}`,
  pickFirst:()=>"조각을 먼저 누르세요.",locked:()=>"미리 배치된 조각은 옮길 수 없습니다.",
  space:f=>`공간이 부족하여 ${f?"뒤집을":"회전할"} 수 없습니다. 조각을 보드 밖으로 뺀 뒤 ${f?"뒤집으세요":"회전하세요"}.`,
- chosen:p=>`${p} 조각 선택됨.`,cant:()=>"놓을 수 없는 위치입니다.",undone:()=>"한 단계 되돌렸습니다.",moved:n=>`조각 ${n}개를 보관함으로 옮겼습니다.`,
+ chosen:p=>`${p} 조각 선택됨.`,cant:()=>"놓을 수 없는 위치입니다.",full:()=>"이 방향으로 놓을 빈자리가 없습니다. 회전하거나 뒤집어 보세요.",undone:()=>"한 단계 되돌렸습니다.",moved:n=>`조각 ${n}개를 보관함으로 옮겼습니다.`,
  dead:n=>`현재 배치로는 완성할 수 없습니다. 빨간 테두리 조각 ${n}개를 빼야 합니다. 힌트를 다시 누르면 보관함으로 옮깁니다.`,
  hinted:(p,n)=>`${p} 조각을 놓았습니다. 남은 조각 ${n}개.`,none:()=>"보드에 놓은 조각이 없습니다.",cleared:()=>"놓은 조각을 모두 보관함으로 옮겼습니다. 되돌리기로 취소할 수 있습니다.",newday:()=>"날짜가 바뀌어 오늘의 문제를 불러왔습니다.",
- how:[["목표","노란색 세 칸만 남기고 모두 덮기"],["놓기","조각을 끌어서 보드에 놓기"],["회전",COARSE?"조각 누르기":"조각 클릭"],["뒤집기",COARSE?"조각을 옆이나 위아래로 스와이프":"조각 오른쪽 클릭 또는 스와이프"]],note:"점이 있는 조각은 고정입니다. 매일 새 문제가 나옵니다."},
-en:{title:"Pentomino Calendar",h1:"Pentomino Calendar",win:"Puzzle complete",rot:"Rotate",flip:"Flip",undo:"Undo",hint:"Hint",reset:"Reset",level:"Difficulty",rules:"How to play",
+ how:[["목표","노란색 세 칸만 남기고 모두 덮기"],["놓기","조각을 끌어서 보드에 놓기"],["회전",COARSE?"조각 누르기":"조각 클릭"],["뒤집기",COARSE?"조각을 옆이나 위아래로 스와이프":"조각을 누른 채 짧고 빠르게 밀기"],COARSE?["빼기","조각을 보드 밖으로 끌기"]:["빼기·넣기","조각 오른쪽 클릭"]],note:"점이 있는 조각은 고정입니다. 매일 새 문제가 나옵니다."},
+en:{title:"Pentomino Calendar",h1:"Pentomino Calendar",win:"Puzzle complete",rot:"Rotate",undo:"Undo",hint:"Hint",reset:"Reset",level:"Difficulty",rules:"How to play",
  lv:["Easy","Normal","Hard"],pre:n=>n+" placed",on:"Sound on",off:"Sound off",again:"Play again",late:"Play today's puzzle",other:"한국어",
  play:"Game",goal:"Target date",time:"Elapsed time",board:"Calendar board, 9 columns by 6 rows",tray:"Piece tray",
  mon:m=>EM[m],day:d=>""+d,wd:w=>EW[w],bm:m=>EM[m].toUpperCase(),bw:w=>EW[w].slice(0,3).toUpperCase(),blank:"blank cell",
@@ -106,10 +106,10 @@ en:{title:"Pentomino Calendar",h1:"Pentomino Calendar",win:"Puzzle complete",rot
  solved:()=>"This puzzle is complete.",left:()=>"Only the target date is left.",wrong:a=>`All pieces are placed, but the uncovered cells do not match the target. Uncovered: ${a.map(label).join(", ")}`,
  pickFirst:()=>"Select a piece first.",locked:()=>"Pre-placed pieces cannot be moved.",
  space:f=>`Not enough space to ${f?"flip":"rotate"}. Move the piece off the board, then ${f?"flip":"rotate"} it.`,
- chosen:p=>`${p} piece selected.`,cant:()=>"The piece does not fit there.",undone:()=>"Undid one step.",moved:n=>`Moved ${n} ${n===1?"piece":"pieces"} back to the tray.`,
+ chosen:p=>`${p} piece selected.`,cant:()=>"The piece does not fit there.",full:()=>"No space for the piece in this direction. Try rotating or flipping it.",undone:()=>"Undid one step.",moved:n=>`Moved ${n} ${n===1?"piece":"pieces"} back to the tray.`,
  dead:n=>`This layout cannot be completed. ${n===1?"The piece outlined in red has":`The ${n} pieces outlined in red have`} to be removed. Press Hint again to move ${n===1?"it":"them"} to the tray.`,
  hinted:(p,n)=>`Placed the ${p} piece. ${n} ${n===1?"piece":"pieces"} left.`,none:()=>"No pieces to clear.",cleared:()=>"Moved all your pieces back to the tray. Use Undo to restore them.",newday:()=>"The date has changed. Today's puzzle is loaded.",
- how:[["Goal","Cover everything except the three yellow cells"],["Place","Drag a piece onto the board"],["Rotate",COARSE?"Tap a piece":"Click a piece"],["Flip",COARSE?"Swipe a piece sideways, up or down":"Right-click or swipe a piece"]],note:"Pieces with a dot are fixed. A new puzzle comes every day."}};
+ how:[["Goal","Cover everything except the three yellow cells"],["Place","Drag a piece onto the board"],["Rotate",COARSE?"Tap a piece":"Click a piece"],["Flip",COARSE?"Swipe a piece sideways, up or down":"Press a piece and flick it quickly"],COARSE?["Remove","Drag a piece off the board"]:["Remove or put back","Right-click a piece"]],note:"Pieces with a dot are fixed. A new puzzle comes every day."}};
 const EM="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),EW="Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
 const PCS=[["F","#ef6f5e",[[0,1],[1,0],[1,1],[1,2],[2,2]]],["I","#f4a63a",[[0,0],[1,0],[2,0],[3,0],[4,0]]],["L","#5aa9e6",[[0,0],[1,0],[2,0],[3,0],[3,1]]],["N","#b58be0",[[0,1],[0,2],[0,3],[1,0],[1,1]]],["P","#f28fb1",[[0,1],[0,2],[1,0],[1,1],[1,2]]],["T","#4cb58d",[[0,0],[0,1],[0,2],[1,1],[2,1]]],["U","#d98a5b",[[0,0],[0,1],[1,0],[2,0],[2,1]]],["V","#7f95ea",[[0,2],[1,2],[2,2],[2,1],[2,0]]],["Y","#c7c25a",[[0,2],[1,0],[1,1],[1,2],[1,3]]],["Z","#8fbcc0",[[0,0],[0,1],[1,1],[2,1],[2,2]]]];
 const LV=[6,3,0];
@@ -208,7 +208,7 @@ function draw(instant){
     const b=$("tray").children[k];b.setAttribute("aria-label",T().pc(PCS[k][0],q.lock?2:q.x!=null?1:0));b.setAttribute("aria-pressed",k===sel)});
   if(!drag?.on)ghost.style.display="none";
   [...$("goal").children].forEach((e,i)=>e.classList.toggle("hid",m[g[i]]!=null));
-  $("undo").disabled=!G.undo.length||G.win;for(const i of["rot","flip","hint"])$(i).disabled=G.win;
+  $("undo").disabled=!G.undo.length||G.win;for(const i of["rot","hint"])$(i).disabled=G.win;
   $("win").hidden=!G.win;$("tray").style.visibility=G.win?"hidden":"";
   $("again").lastChild.textContent=G.late?T().late:T().again;
   if(G.win)$("res").textContent=T().res(T().lv[G.lv],fmt(G.t),G.hints);
@@ -285,7 +285,14 @@ function drop(e,cancel){if(!drag||e.pointerId!==drag.id)return;const d=drag,q=G.
 $("stage").addEventListener("pointerup",e=>drop(e));$("stage").addEventListener("pointercancel",e=>drop(e,true));
 let wheelAt=0;$("stage").addEventListener("wheel",e=>{if(!drag?.on)return;e.preventDefault();if(e.timeStamp-wheelAt>120){wheelAt=e.timeStamp;rotate(drag.k)}},{passive:false});
 $("stage").addEventListener("contextmenu",e=>e.preventDefault());
-$("stage").addEventListener("mousedown",e=>{if(e.button!==2||G.win)return;const[k,c]=drag?.on?[drag.k,-1]:pick(...pt(e));if(k>=0)mirror(k,c)});
+$("stage").addEventListener("mousedown",e=>{if(e.button!==2||G.win)return;if(drag)return;const[k]=pick(...pt(e));if(k>=0)toggle(k)});
+// 오른쪽 클릭: 보드 위 조각은 빼고, 보관함 조각은 직전 위치나 첫 빈자리(목표 칸 제외)에 넣는다
+function toggle(k){const q=G.p[k];if(q.lock)return say("locked");sel=k;
+  if(q.x!=null){push();q.lx=q.x;q.ly=q.y;q.x=q.y=null;beep("turn");say("");return after()}
+  const g=goalOf(G.date),ok=(x,y)=>free(k,q.o,x,y)&&!at(k,q.o,x,y).some(c=>g.includes(c));let s=q.lx!=null&&free(k,q.o,q.lx,q.ly)?[q.lx,q.ly]:null;
+  for(let i=0;i<54&&!s;i++)if(ok(i%9,Math.floor(i/9)))s=[i%9,Math.floor(i/9)];
+  if(!s){draw();shake(k);return say("full")}
+  push();[q.x,q.y]=s;beep("put");say("");after()}
 function undo(){if(G.win||drag||!G.undo.length)return;G.p=G.undo.pop();say("undone");after()}
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.code==="KeyZ"){e.preventDefault();undo()}});
 function hint(){
@@ -313,7 +320,7 @@ function side(){
   $("snd").setAttribute("aria-pressed",store.sound);$("snd").lastChild.textContent=store.sound?T().on:T().off;$("snd").querySelector("use").setAttribute("href",store.sound?"#i-on":"#i-off")}
 $("lv").onclick=e=>{const b=e.target.closest("button");if(b){load(today(),+b.id.slice(2));$("play").scrollIntoView({block:"nearest"})}};
 $("snd").onclick=()=>{store.sound=!store.sound;save();side();beep("put")};
-$("rot").onclick=()=>rotate(sel);$("flip").onclick=()=>mirror(sel);$("undo").onclick=undo;$("hint").onclick=hint;
+$("rot").onclick=()=>rotate(sel);$("undo").onclick=undo;$("hint").onclick=hint;
 $("reset").onclick=()=>{if(G.win)return load(today(),G.lv,true);if(!G.p.some(q=>q.x!=null&&!q.lock))return say("none");push();G.p.forEach(q=>{if(!q.lock)q.x=q.y=null});sel=-1;say("cleared");after()};
 $("again").onclick=()=>load(today(),G.lv,true);
 // 설명 그림: 조각 모양은 게임과 같은 outline()으로 그린다
@@ -326,7 +333,8 @@ const PIC=(()=>{
     svg(`<g transform="translate(1.4 .95) scale(1.2)">${grid(6,3)}${[[4,0],[3,2],[4,2]].map(([x,y])=>cell(x,y,"#ffd23f")).join("")}${pc([[0,0],[0,1],[0,2],[0,3],[1,0]],bl,0,0)}${pc([[0,2],[1,0],[1,1],[1,2],[2,2]],or,3,0)}${pc([[0,1],[0,2],[1,0],[1,1],[1,2]],pk,0,1)}</g>`),
     svg(`${pc(P,pk,.5,1.9,.85,.35)}<g transform="translate(5.2 .75)">${grid(4,4)}${pc(P,pk,.5,1)}</g>${line("M3.4 2.750h1.700M4.450 2.050l.7.7-.7.7")}`),
     svg(`${pc(L,bl,1.300,.95,.9,.35)}${pc(Lr,bl,5.300,1.850,.9)}${line("M3.300 1.700C3.900.9 4.900.8 5.700 1.200M5.050.55 5.750 1.230 4.850 1.600")}`),
-    svg(`${pc(Lf,bl,2.100,.95,.9,.35)}${pc(L,bl,6.100,.95,.9)}<path d="M5 .6v4.300" stroke="#c5e2e2" stroke-width=".12" stroke-dasharray=".3 .3"/>${line("M4.250 2.750h1.500M5.150 2.150l.6.6-.6.6")}`)]})();
+    svg(`${pc(Lf,bl,2.100,.95,.9,.35)}${pc(L,bl,6.100,.95,.9)}<path d="M5 .6v4.300" stroke="#c5e2e2" stroke-width=".12" stroke-dasharray=".3 .3"/>${line("M4.250 2.750h1.500M5.150 2.150l.6.6-.6.6")}`),
+    svg(`<g transform="translate(.7 .75)">${grid(4,4)}${pc(P,pk,.5,1)}</g>${pc(P,pk,7,1.900,.85,.45)}${line(COARSE?"M5.200 2.750h1.400M5.950 2.100l.65.65-.65.65":"M5.100 2.200h1.500M6 1.600l.6.6-.6.6M6.600 3.400H5.100M5.700 2.800l-.6.6.6.6")}`)]})();
 function goalText(){const d=parse(G.date),t=T(),g=goalOf(G.date),m=occ();$("goal").innerHTML=[t.mon(d.getMonth()),t.day(d.getDate()),t.wd(d.getDay())].map((v,i)=>`<span${m[g[i]]!=null?' class="hid"':""}>${v}</span>`).join("")}
 function words(){const t=T();document.documentElement.lang=t===TX.ko?"ko":"en";document.title=t.title;
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);for(const i of["play","goal","time","board","tray"])$(i).setAttribute("aria-label",t[i]);
