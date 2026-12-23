@@ -9,12 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4bd3f">
 <style>
-@font-face{font-family:"RH Title";src:url(fonts/title-latin.woff2) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
-@font-face{font-family:"RH Title";src:url(fonts/title-ko.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
-@font-face{font-family:"RH Text";font-weight:400;src:url(fonts/text-latin.woff2) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
-@font-face{font-family:"RH Text";font-weight:400;src:url(fonts/text-ko.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
-@font-face{font-family:"RH Text";font-weight:600;src:url(fonts/bold-latin.woff2) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
-@font-face{font-family:"RH Text";font-weight:600;src:url(fonts/bold-ko.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"RH Title";src:url(fonts/title-latin.woff2?v=c06f86fd) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"RH Title";src:url(fonts/title-ko.woff2?v=c06f86fd) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"RH Text";font-weight:400;src:url(fonts/text-latin.woff2?v=c06f86fd) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"RH Text";font-weight:400;src:url(fonts/text-ko.woff2?v=c06f86fd) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"RH Text";font-weight:600;src:url(fonts/bold-latin.woff2?v=c06f86fd) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"RH Text";font-weight:600;src:url(fonts/bold-ko.woff2?v=c06f86fd) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#f4bd3f,#2c2142);--ink:light-dark(#3a2110,#fff1d6);--card:light-dark(#fff4da,#3f3160);--soft:light-dark(#5c3d22,#d9c8ea);--line:light-dark(#d79a22,#5c4a85);--go:light-dark(#b93a1c,#f07a3c);--gt:light-dark(#fff,#2a1405)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -41,7 +41,7 @@ header .b{font-size:15px;padding:6px 10px}
 .go{background:var(--go);color:var(--gt)}
 #how{grid-area:how;align-content:start;list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}#how li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}
 #app{grid-area:app}#app .b{width:100%}#app p{margin:8px 0 0;font-size:15px;line-height:1.4;text-align:center}#app [hidden]{display:none}
-#how canvas{display:block;width:112px;height:78px;border-radius:12px;background:#8fc65a}#h0{background:#c4e6ee}#how p{margin:0;font-size:16px;line-height:1.4}#how b{display:block;font-size:20px;line-height:1.2}
+#how canvas{display:block;width:112px;height:78px;border-radius:12px;background:#8fc65a}#how #h0{background:#c4e6ee}#how p{margin:0;font-size:16px;line-height:1.4}#how b{display:block;font-size:20px;line-height:1.2}
 dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(540px,calc(100vw - 24px));max-height:min(86vh,760px);padding:0 16px 18px;overflow-y:auto}dialog::backdrop{background:#1b0f05a6}
 #top{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:10px;padding:14px 0 8px;z-index:1}#top h2{font-size:26px;line-height:1.1}#sum{flex:1;font-size:15px;color:var(--soft)}
 #tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 14px}#tabs .b{padding:4px 2px;font-size:clamp(13px,4vw,17px);background:var(--bg);box-shadow:none}#tabs [aria-pressed=true]{background:var(--go);color:var(--gt)}
@@ -79,5 +79,5 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width
 <div id="app"><button type="button" class="b" id="inst" hidden></button><p id="ios" role="status" hidden></p></div>
 </main>
 <dialog id="list" aria-labelledby="lt"><div id="top"><h2 id="lt">문제 목록</h2><span id="sum"></span><button type="button" class="b" id="shut" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="tabs"></div><div id="lv"></div></dialog>
-<script src="engine.js?v=6ba43340"></script><script src="puzzles.js?v=6ba43340"></script><script src="draw.js?v=6ba43340"></script><script src="game.js?v=6ba43340"></script>
+<script src="engine.js?v=c06f86fd"></script><script src="puzzles.js?v=c06f86fd"></script><script src="draw.js?v=c06f86fd"></script><script src="game.js?v=c06f86fd"></script>
 </body></html>
