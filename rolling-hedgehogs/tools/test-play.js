@@ -30,27 +30,33 @@ if(require.main===module)(async()=>{await loadArt();
  // 전체 문제를 방향키로 끝까지 푼다. 인자로 나눠 병렬 실행: node play.js 시작 끝
  const T=g.W.T,HD=T.PUZZLES.findIndex((p,i)=>{const c=T.flat(p.cells),f=d=>!T.blocked(T.roll(c,d),p.bad);return i>9&&f('U')&&!f('D')}),lv=i=>{let l=0;while(i>=T.SIZES[l])i-=T.SIZES[l++];return [l+1,i+1]},A=+process.argv[2]||0,Z=+process.argv[3]||T.PUZZLES.length;g=boot({w:120,h:130,store:{at:{i:A}}});g.run(40);
  T.PUZZLES.forEach((P,i)=>{if(i<A||i>=Z)return;const s=T.solve(T.flat(P.cells),P.bad);ok('best '+i,s.length===P.best);ok('name '+i,g.$('name').textContent===`${lv(i)[0]}단계 ${lv(i)[1]}번`);
-   for(const d of s){g.key(K[d]);g.run(290,290)}ok('win '+i,!g.$('win').hidden&&g.S().s[i]===1);if(i<Z-1){g.$('go').click();g.run(30)}});
+   for(const d of s){g.key(K[d]);g.run(400,400)}ok('win '+i,!g.$('win').hidden&&g.S().s[i]===1);if(i<Z-1){g.$('go').click();g.run(30)}});
  if(A){console.log('pass',pass,'fail',fail);return}
- g=boot({store:{at:{i:49,s:Object.fromEntries(T.PUZZLES.map((_,i)=>[i,1]).slice(0,49))}}});g.run(40);for(const d of T.solve(T.flat(T.PUZZLES[49].cells),T.PUZZLES[49].bad)){g.key(K[d]);g.run(290,290)}
+ g=boot({store:{at:{i:49,s:Object.fromEntries(T.PUZZLES.map((_,i)=>[i,1]).slice(0,49))}}});g.run(40);for(const d of T.solve(T.flat(T.PUZZLES[49].cells),T.PUZZLES[49].bad)){g.key(K[d]);g.run(400,400)}
  ok('last: no next',g.$('go').hidden&&g.$('next').disabled);g.$('open').click();ok('list',g.$('tabs').children.length===5&&g.$('lv').querySelectorAll('.ok').length===10&&/50 \/ 50/.test(g.$('sum').textContent));
  g.$('tabs').children[1].click();g.$('lv').querySelectorAll('button')[4].click();g.run(50);ok('jump',g.$('name').textContent==='2단계 5번'&&!g.$('list').open);
  // 막힘, 되돌리기, 처음부터
  const P=T.PUZZLES[14];let c=T.flat(P.cells);const bad=Object.keys(K).find(d=>{const b=T.blocked(T.roll(c,d),P.bad);return b&&!b.wall}),good=Object.keys(K).find(d=>!T.blocked(T.roll(c,d),P.bad));
  console.log('2-2 badger-blocked dir',bad,'free',good);{const f=T.PUZZLES.findIndex((p,i)=>i>14&&Object.keys(K).some(d=>{const b=T.blocked(T.roll(T.flat(p.cells),d),p.bad);return b&&!b.wall})),p=T.PUZZLES[f],e=Object.keys(K).find(d=>{const b=T.blocked(T.roll(T.flat(p.cells),d),p.bad);return b&&!b.wall});
   const q=boot({store:{at:{i:f}}});q.run(40);q.key(K[e]);q.run(150);q.shot('blocked');ok('badger msg',/오소리/.test(q.$('tip').textContent));q.run(400);ok('blocked roll not kept',q.S().m[f]==='')}
- g.key(K[good]);g.run(300);ok('counted',g.S().m[14]===good);g.key('z',{ctrlKey:true});g.run(300);ok('undo',g.S().m[14]==='');g.key(K[good]);g.run(300);g.$('undo').click();g.run(300);ok('undo btn',g.S().m[14]==='');
- g.key(K[good]);g.run(300);g.$('reset').click();g.run(50);ok('reset',g.S().m[14]===''&&g.$('undo').disabled);
+ g.key(K[good]);g.run(450);ok('counted',g.S().m[14]===good);g.key('z',{ctrlKey:true});g.run(450);ok('undo',g.S().m[14]==='');g.key(K[good]);g.run(450);g.$('undo').click();g.run(450);ok('undo btn',g.S().m[14]==='');
+ g.key(K[good]);g.run(450);g.$('reset').click();g.run(50);ok('reset',g.S().m[14]===''&&g.$('undo').disabled);
  // 힌트만 따라 풀기: 별 2개 제한
- for(let i=0;i<60&&g.$('win').hidden;i++){g.$('hint').click();g.run(30);if(i===2)g.shot('hint');const d=T.solve;const st=g.S().m[14];let q=T.flat(P.cells);for(const m of st)q=T.roll(q,m);g.key(K[T.solve(q,P.bad)[0]]);g.run(300)}
+ for(let i=0;i<60&&g.$('win').hidden;i++){g.$('hint').click();g.run(30);if(i===2)g.shot('hint');const d=T.solve;const st=g.S().m[14];let q=T.flat(P.cells);for(const m of st)q=T.roll(q,m);g.key(K[T.solve(q,P.bad)[0]]);g.run(450)}
  ok('hint win',!g.$('win').hidden&&/푼 문제/.test(g.$('wr').textContent));ok('keeps best 3',!g.$('count').hidden);g.$('again').click();g.run(30);ok('again',g.$('win').hidden);
  // 터치: 밀기, 화살표 누르기, 짧게 밀었다 놓기, 오른쪽 버튼 무시
  g=boot();g.run(50);const s=T.solve(T.flat(T.PUZZLES[0].cells),[]);const V=T.makeView(g.w,g.h,T.FULL),D={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[s[0]];
  const push=(k,n=8)=>{g.ptr('pointerdown',180,250);for(let i=1;i<=n;i++){g.run(40);g.ptr('pointermove',180+D[0]*k*i/n,250+D[1]*k*i/n)}};
- push(18);g.run(20);g.shot('drag');g.ptr('pointerup',180+D[0]*18,250+D[1]*18);g.run(300);ok('short push returns',!g.S().m[0]);push(70);g.ptr('pointerup',180+D[0]*70,250+D[1]*70);g.run(300);ok('push rolls',g.S().m[0]===s[0]);
- let q=T.flat(T.PUZZLES[0].cells);q=T.roll(q,s[0]);const b=T.pieceBox(V,q.map(c=>({c}))),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;g.ptr('pointerdown',cx,cy);g.ptr('pointerup',cx,cy);g.run(300);ok('tap on piece ignored',g.S().m[0].length===1);
- const tap={U:[cx,b[1]-18],D:[cx,b[3]+18],L:[b[0]-18,cy],R:[b[2]+18,cy]}[s[1]];g.ptr('pointerdown',...tap,2);g.ptr('pointerup',...tap,2);g.run(300);ok('right button ignored',g.S().m[0].length===1);g.ptr('pointerdown',...tap);g.ptr('pointerup',...tap);g.run(300);ok('tap arrow',g.S().m[0]===s.slice(0,2));
- g.ptr('pointerdown',180,250);g.ptr('pointermove',180,220);g.ptr('pointercancel',180,220);g.run(300);ok('cancel',g.S().m[0].length===2);
+push(9);g.ptr('pointerup',180+D[0]*9,250+D[1]*9);g.run(500);ok('tiny push ignored',!g.S().m[0]);
+ // 속도: 빠르게 밀든 천천히 밀든, 방향키든 굴러가는 시간이 같다. 한 번 밀면 한 번만 굴러간다
+ {const took=f=>{const q=boot();q.run(50);f(q);let n=0;while(!q.S().m[0]&&n<100){q.run(10,10);n++}return [n*10,q]},at=(q,t,k)=>q.ptr(t,180+D[0]*k,250+D[1]*k);
+  const [k1]=took(q=>q.key(K[s[0]])),[k2,q2]=took(q=>{at(q,'pointerdown',0);at(q,'pointermove',160);at(q,'pointerup',160)}),[k3,q3]=took(q=>{at(q,'pointerdown',0);for(let i=1;i<=24;i++){q.run(40);at(q,'pointermove',i)}});
+  console.log('roll ms key/fast/slow',k1,k2,k3);ok('same speed',k1===k2&&k1===k3&&k1>=340&&k1<=380);for(let i=25;i<200;i+=5)at(q3,'pointermove',i);at(q3,'pointerup',200);q3.run(900);q2.run(900);ok('one push, one roll',q2.S().m[0]===s[0]&&q3.S().m[0]===s[0]);
+  const f=boot();f.run(50);at(f,'pointerdown',0);f.run(60);at(f,'pointerup',16);f.run(450);ok('short quick flick rolls',f.S().m[0]===s[0])}
+ push(70,2);g.run(60);g.shot('drag');g.ptr('pointerup',180+D[0]*70,250+D[1]*70);g.run(450);ok('push rolls',g.S().m[0]===s[0]);
+ let q=T.flat(T.PUZZLES[0].cells);q=T.roll(q,s[0]);const b=T.pieceBox(V,q.map(c=>({c}))),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;g.ptr('pointerdown',cx,cy);g.ptr('pointerup',cx,cy);g.run(450);ok('tap on piece ignored',g.S().m[0].length===1);
+ const tap={U:[cx,b[1]-18],D:[cx,b[3]+18],L:[b[0]-18,cy],R:[b[2]+18,cy]}[s[1]];g.ptr('pointerdown',...tap,2);g.ptr('pointerup',...tap,2);g.run(450);ok('right button ignored',g.S().m[0].length===1);g.ptr('pointerdown',...tap);g.ptr('pointerup',...tap);g.run(450);ok('tap arrow',g.S().m[0]===s.slice(0,2));
+ g.ptr('pointerdown',180,250);g.ptr('pointermove',180,220);g.ptr('pointercancel',180,220);g.run(450);ok('cancel',g.S().m[0].length===2);
  // 새로고침 복원, 손상된 저장값, 영어, 소리
  const saved=g.W.localStorage.getItem('rolling-hedgehogs-3');let r=boot({store:{'rolling-hedgehogs-3':saved}});r.run(50);ok('restore',!r.$('undo').disabled&&r.S().m[0].length===2);r=boot({store:{'rolling-hedgehogs-1':'{"i":13,"m":{},"s":{"0":3,"13":2,"59":1},"snd":0,"lang":"en"}'}});r.run(50);{const F=r.W.T.OLD60;ok('old save moved',r.S().i===Math.max(0,F[13])&&!!r.S().s[0]&&Object.keys(r.S().s).length===[0,13,59].filter(i=>F[i]>=0).length&&r.S().lang==='en');
   const O=r.W.T.OLD300,kept=O.filter(j=>j>=0),at=O.findIndex(j=>j>20);r=boot({store:{'rolling-hedgehogs-2':JSON.stringify({i:at,m:{},s:Object.fromEntries(O.map((_,i)=>[i,1])),snd:1,lang:'ko'})}});r.run(50);const k=Object.keys(r.S().s).map(Number);ok('300 save: kept puzzles solved',k.length===kept.length&&kept.every(j=>k.includes(j))&&r.S().i===O[at]);
@@ -65,11 +71,11 @@ if(require.main===module)(async()=>{await loadArt();
  r=boot();r.run(50);const VB=['quarter','topview'],on=v=>VB.every((k,i)=>r.$(k).getAttribute('aria-pressed')===String(i===v));ok('two views',on(0)&&r.$('cam').children.length===2&&r.$('quarter').textContent==='쿼터뷰'&&r.$('topview').textContent==='탑뷰');
  for(const v of [1,0]){r.$(VB[v]).click();r.run(600);r.shot('view'+v);ok('view '+v,r.S().v===v&&on(v))}
  for(const v of [0,1])for(let n=0;n<4;n++){const Q=T.PUZZLES[20+n*7+v],a=T.solve(T.flat(Q.cells),Q.bad);r=boot();r.run(50);r.$(VB[v]).click();r.run(600);const w=JSON.parse(r.W.localStorage.getItem('rolling-hedgehogs-3')||'{}');r=boot({store:{'rolling-hedgehogs-3':JSON.stringify({...w,i:Q.id,v,m:{},s:{}})}});r.run(50);ok('view kept',r.S().v===v&&on(v));
-  r.key(K[a[0]]);r.run(300);ok('key '+v+n,r.S().m[r.S().i]===a[0]);
-  let q=T.roll(T.flat(Q.cells),a[0]);const b=T.pieceBox(T.makeView(r.w,r.h,T.FULL,T.PITCH[v]),q.map(c=>({c}))),x=(b[0]+b[2])/2,z=(b[1]+b[3])/2,p={U:[x,b[1]-12],D:[x,b[3]+12],L:[b[0]-12,z],R:[b[2]+12,z]}[a[1]];r.ptr('pointerdown',...p);r.ptr('pointerup',...p);r.run(300);ok('arrow '+v+n,r.S().m[r.S().i]===a.slice(0,2));
+  r.key(K[a[0]]);r.run(450);ok('key '+v+n,r.S().m[r.S().i]===a[0]);
+  let q=T.roll(T.flat(Q.cells),a[0]);const b=T.pieceBox(T.makeView(r.w,r.h,T.FULL,T.PITCH[v]),q.map(c=>({c}))),x=(b[0]+b[2])/2,z=(b[1]+b[3])/2,p={U:[x,b[1]-12],D:[x,b[3]+12],L:[b[0]-12,z],R:[b[2]+12,z]}[a[1]];r.ptr('pointerdown',...p);r.ptr('pointerup',...p);r.run(450);ok('arrow '+v+n,r.S().m[r.S().i]===a.slice(0,2));
   const d={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[a[2]];r.ptr('pointerdown',180,200);r.ptr('pointermove',180+d[0]*40,200+d[1]*40);r.ptr('pointermove',180+d[0]*80,200+d[1]*80);r.ptr('pointerup',180+d[0]*80,200+d[1]*80);r.run(400);ok('push '+v+n,r.S().m[r.S().i]===a.slice(0,3));
   r.key(K[a[3]]);r.run(60);r.$(VB[1-v]).click();r.run(900);ok('view during roll',r.S().m[r.S().i]===a.slice(0,4)&&r.S().v===1-v);
-  for(const d of a.slice(4)){r.key(K[d]);r.run(290,290)}ok('win '+v+n,!r.$('win').hidden&&!r.errs.length);r.run(1500);r.shot('won'+v)}
+  for(const d of a.slice(4)){r.key(K[d]);r.run(400,400)}ok('win '+v+n,!r.$('win').hidden&&!r.errs.length);r.run(1500);r.shot('won'+v)}
  for(const o of ['{"v":2,"y":3}','{"v":9}']){r=boot({store:{'rolling-hedgehogs-3':o}});r.run(50);ok('old view save',on(0)&&r.S().v===0&&!('y' in JSON.parse(r.W.localStorage.getItem('rolling-hedgehogs-3')))&&!r.errs.length)}
  // 앱 설치 버튼: 브라우저가 설치를 허용할 때만 보이고, 누르면 설치 창을 한 번 연다
  r=boot();r.run(50);ok('install hidden',r.$('inst').hidden&&r.$('ios').hidden);{let n=0;const e=new r.W.Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>n++;e.userChoice=Promise.resolve();r.W.dispatchEvent(e);ok('install shown',e.defaultPrevented&&!r.$('inst').hidden&&r.$('inst').textContent==='앱 설치');r.$('inst').click();r.$('inst').click();ok('install once',n===1&&r.$('inst').hidden&&!r.errs.length)}

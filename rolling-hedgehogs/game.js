@@ -59,18 +59,18 @@ function frame(now){
   if(cam){const k=Math.min(1,Math.max(0,(now-cam.t0)/420));if(k>=1)resize();else{const r=view.r,e=ease(k),phi=cam.phi+(PITCH[S.v]-cam.phi)*e;view=makeView(view.w,view.h,FULL,phi);view.phi=phi;view.r=r}}
   if(anim){const k=anim.ms?Math.min(1,Math.max(0,(now-anim.t0)/anim.ms)):1;
     d=anim.d;q=anim.f(k);if(k>=1){const e=anim.end;anim=null;d=null;q=0;e&&e();if(!anim&&wait){const w=wait;wait=null;queue=[];w()}else if(!anim&&queue.length&&!won(cells))move(queue.shift());if(anim){d=anim.d;q=anim.f(0)}}}
-  else if(drag&&drag.d){d=drag.d;q=drag.q}
   const over=won(cells),st={...posed(d,q),bad:P.bad,alert,mark,mom:{wave:0,mood:over?'happy':''}};
   if(over){st.mood='happy';st.hearts=calm()?1:Math.min(1,(now-winAt)/1300);st.mom.wave=calm()?0:Math.sin((now-winAt)/110)*.28*(1-st.hearts)}
   else if(mark&&!mark.ok)st.mood='bump';else if(d&&q>.12)st.mood='roll';
   else if(idle){const k=now-idle.t;if(k<170)st.blink=idle.n%3;if(k>500&&k<670)st.mom.mood='blink';st.mom.wave=Math.sin(k/120)*.3*Math.max(0,1-k/1300);if(k>1300)idle=null}
-  if(!anim&&!drag&&!over&&!cam){st.arrows={};for(const k in DIR)if(free(k))st.arrows[k]=hint===k?'hint':'on';if(hint&&!mark)st.mark={cells:landing(hint),ok:true};st.pulse=calm()?1.57:now/170}
+  if(!anim&&!over&&!cam){st.arrows={};for(const k in DIR)if(free(k))st.arrows[k]=hint===k?'hint':'on';if(hint&&!mark)st.mark={cells:landing(hint),ok:true};st.pulse=calm()?1.57:now/170}
   g.setTransform(view.r,0,0,view.r,0,0);g.clearRect(0,0,view.w,view.h);drawScene(g,view,st,cam?null:cache);
-  if(anim||cam||idle||(over&&!calm()&&now-winAt<1400)||(hint&&!calm()&&!drag&&!over))paint();
+  if(anim||cam||idle||(over&&!calm()&&now-winAt<1400)||(hint&&!calm()&&!over))paint();
 }
 let idleN=0;setInterval(()=>{if(calm()||document.hidden||anim||drag||won(cells)||$('list').open)return;idle={t:performance.now(),n:idleN++};paint()},3600);   // 깜박임과 손 흔들기
+const ROLL=360;                                // 한 번 굴러가는 시간(ms). 입력 방법과 속도에 관계없이 같다
 const ease=k=>k<.5?2*k*k:1-2*(1-k)*(1-k);
-function play(d,from,to,ms,end){anim={d,ms:calm()?0:ms,t0:performance.now(),f:k=>from+(to-from)*ease(k),end};paint()}
+function play(d,from,to,ms,end){anim={d,ms:calm()?0:ms,t0:performance.now(),f:k=>from+(to-from)*(k+ease(k))/2,end};paint()}
 
 function say(k){tipKey=k;const v=t()[k];$('tip').textContent=k==='tip'?(v[S.i]||t().play):v}
 function info(){$('count').hidden=!S.s[S.i];$('undo').disabled=!log.length||won(cells);$('reset').disabled=!log.length;$('hint').disabled=won(cells)}
@@ -82,32 +82,31 @@ function load(i,replay){
   $('name').textContent=t().name(levelOf(i)+1,i-START[levelOf(i)]+1);$('prev').disabled=!i;$('next').disabled=i===PUZZLES.length-1;
   if(i===0)hint=solve(cells,P.bad)[0];say('tip');info();save();paint();
 }
-function move(d,from=0){                       // 굴리기 시도. 막히면 조금 기울었다가 돌아온다
+function move(d){                       // 굴리기 시도. 막히면 조금 기울었다가 돌아온다
   if(anim){if(queue.length<2)queue.push(d);return}
   if(won(cells))return;const b=blocked(roll(cells,d),P.bad);
   if(b){mark={cells:landing(d),ok:false};if(!b.wall)for(const p of b.cells)alert[[p[0],p[1]]]=1;say(b.wall?'wall':'badger');sound.bump();queue=[];
-    const back=()=>play(d,.3,0,170,()=>{mark=null;alert={};paint()});from>.2?play(d,from,.3,40,back):play(d,from,.3,130,back);return}
+    const back=()=>play(d,.3,0,170,()=>{mark=null;alert={};paint()});play(d,0,.3,150,back);return}
   mark={cells:landing(d),ok:true};const auto=S.i===0;hint=null;
-  play(d,from,Math.PI/2,260*(1-from/2.2),()=>{step(d);log+=d;S.m[S.i]=log;mark=null;sound.roll();if(tipKey!=='tip')say('tip');
+  play(d,0,Math.PI/2,ROLL,()=>{step(d);log+=d;S.m[S.i]=log;mark=null;sound.roll();if(tipKey!=='tip')say('tip');
     if(won(cells)){queue=[];finish()}else if(auto)hint=solve(cells,P.bad)[0];info();save();paint()});
 }
 function undo(){if(anim){wait=undo;return}if(!log||won(cells))return;const d=BACK[log.slice(-1)];hint=null;say('tip');
-  play(d,0,Math.PI/2,200,()=>{step(d);log=log.slice(0,-1);S.m[S.i]=log;sound.roll();if(S.i===0)hint=solve(cells,P.bad)[0];info();save();paint()})}
+  play(d,0,Math.PI/2,ROLL,()=>{step(d);log=log.slice(0,-1);S.m[S.i]=log;sound.roll();if(S.i===0)hint=solve(cells,P.bad)[0];info();save();paint()})}
 function finish(){winAt=performance.now();
   S.s[S.i]=1;S.m[S.i]='';
   sound.win();$('wt').textContent=t().win;$('wr').textContent=t().done(solved());
   $('go').hidden=S.i===PUZZLES.length-1;$('win').hidden=false;($('go').hidden?$('again'):$('go')).focus({preventScroll:true});save();
 }
 
-// 입력: 밀기(끌기)와 화살표 누르기
+// 입력: 밀기와 화살표 누르기. 한 번 밀면 한 번만 굴러가고, 손가락 속도는 굴러가는 속도에 영향을 주지 않는다
 const local=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{if(won(cells)||e.button||drag)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,p:local(e),t:performance.now(),d:null,s:null,q:0}});
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const [x,y]=local(e),dx=x-drag.p[0],dy=y-drag.p[1],far=Math.max(Math.abs(dx),Math.abs(dy));
-  if(!drag.d||far<14){drag.d=far<7?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U');if(!anim)mark=null}
-  if(drag.d){const [vx,vy]=DIR[drag.d],k=Math.max(0,Math.min(1,(dx*vx+dy*vy)/(view.k*1.9)));drag.ok=free(drag.d);drag.k=k;if(anim){drag.q=0;return}drag.q=drag.ok?k*1.5:Math.min(.3,k*.6);mark={cells:landing(drag.d),ok:drag.ok}}paint()});
-const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const w=drag;drag=null;if(!anim)mark=null;if(anim){if(e.type!=='pointercancel'&&w.d&&w.k>.1)move(w.d);return}if(e.type==='pointercancel'){w.q?play(w.d,w.q,0,120):paint();return}
-  if(w.d){const quick=performance.now()-w.t<260;if(w.k>.36||(quick&&w.k>.1))move(w.d,w.q);else play(w.d,w.q,0,120);return}
-  const [x,y]=w.p,b=pieceBox(view,posed().balls),out={L:b[0]-x,R:x-b[2],U:b[1]-y,D:y-b[3]};const d=Object.keys(out).sort((p,q)=>out[q]-out[p])[0];if(out[d]>0)move(d);else paint()};
+cv.addEventListener('pointerdown',e=>{if(won(cells)||e.button||drag)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,p:local(e),t:performance.now()}});
+const swipe=(e,min)=>{const [x,y]=local(e),dx=x-drag.p[0],dy=y-drag.p[1];if(Math.max(Math.abs(dx),Math.abs(dy))<min)return false;drag=null;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));return true};
+cv.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)swipe(e,24)});
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const w=drag,[ex,ey]=local(e);if(e.type==='pointercancel'){drag=null;return}
+  if(performance.now()-w.t<260&&swipe(e,12))return;drag=null;if(anim||Math.hypot(ex-w.p[0],ey-w.p[1])>=12)return;
+  const [x,y]=w.p,b=pieceBox(view,posed().balls),out={L:b[0]-x,R:x-b[2],U:b[1]-y,D:y-b[3]};const d=Object.keys(out).sort((p,q)=>out[q]-out[p])[0];if(out[d]>0)move(d)};
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 document.addEventListener('keydown',e=>{if($('list').open)return;const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
   if(d&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!drag)move(d)}else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
