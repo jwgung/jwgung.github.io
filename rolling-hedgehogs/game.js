@@ -18,13 +18,13 @@ const TX={
 };
 const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // 저장: i 현재 문제, m 풀던 기록, s 푼 문제. 문제 번호가 바뀌어도 기록이 유지되도록 문제 내용(id)으로 저장한다
-const KEY='rolling-hedgehogs-3';let S={i:0,m:{},s:{},snd:1,lang:'',v:0,y:0};
+const KEY='rolling-hedgehogs-3';let S={i:0,m:{},s:{},snd:1,lang:'',v:0,y:0},rest={}; // rest: 지금 목록에 없는 문제를 푼 기록. 지우지 않고 그대로 둔다
 const numbered=(o,at)=>{const map=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[at(k),v]).filter(([k])=>k>=0));return {i:Math.max(0,at(o.i)??0),m:map(o.m),s:map(o.s),snd:o.snd??1,lang:o.lang,v:o.v,y:o.y}};
 try{const read=k=>{const o=JSON.parse(localStorage.getItem(k));return o&&typeof o==='object'?o:null},no=new Map(PUZZLES.map((p,i)=>[p.id,i]));let o;
-  if(o=read(KEY))S=numbered(o,k=>no.get(k)??-1);else if(o=read('rolling-hedgehogs-2'))S=numbered(o,k=>OLD300[k]??-1);else if(o=read('rolling-hedgehogs-1'))S=numbered(o,k=>OLD60[k]??-1);
+  if(o=read(KEY)){S=numbered(o,k=>no.get(k)??-1);rest=Object.fromEntries(Object.entries(o.s||{}).filter(([k])=>!no.has(k)))}else if(o=read('rolling-hedgehogs-2'))S=numbered(o,k=>OLD300[k]??-1);else if(o=read('rolling-hedgehogs-1'))S=numbered(o,k=>OLD60[k]??-1);
 }catch(e){}
 if(!PUZZLES[S.i])S.i=0;if(!PITCH[S.v])S.v=0;if(![0,1,2,3].includes(S.y))S.y=0;if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
-const save=()=>{const ids=m=>Object.fromEntries(Object.entries(m).filter(([,v])=>v).map(([k,v])=>[PUZZLES[k].id,v]));try{localStorage.setItem(KEY,JSON.stringify({...S,i:PUZZLES[S.i].id,m:ids(S.m),s:ids(S.s)}))}catch(e){}};
+const save=()=>{const ids=m=>Object.fromEntries(Object.entries(m).filter(([,v])=>v).map(([k,v])=>[PUZZLES[k].id,v]));try{localStorage.setItem(KEY,JSON.stringify({...S,i:PUZZLES[S.i].id,m:ids(S.m),s:{...rest,...ids(S.s)}}))}catch(e){}};
 const t=()=>TX[S.lang], calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 
 let P,cells,M,log,idle=null,winAt=0,anim=null,mark=null,hint=null,alert={},drag=null,tipKey='tip',queue=[],wait=null;

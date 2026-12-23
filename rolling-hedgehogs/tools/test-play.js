@@ -1,4 +1,4 @@
-const fs=require('fs'),{JSDOM}=require('jsdom'),{createCanvas}=require('@napi-rs/canvas');const D=__dirname+"/../";let Img;
+const fs=require('fs'),{JSDOM}=require('jsdom'),{createCanvas}=require('@napi-rs/canvas');const D=__dirname+"/../";let Img;const ROOT=D;
 // 테스트용 Image: 실제 webp를 미리 읽어 두고 src를 지정하면 바로 onload를 부른다
 const {loadImage}=require('@napi-rs/canvas');
 const art=async D=>{const I={};for(const k of ['hogs','mom']){const m=await loadImage(D+k+'.webp'),c=createCanvas(m.width,m.height);c.getContext('2d').drawImage(m,0,0);I[k]=c}
@@ -28,21 +28,21 @@ if(require.main===module)(async()=>{await loadArt();
  let pass=0,fail=0;const ok=(n,c)=>{c?pass++:(fail++,console.log('FAIL',n))};const K={U:'ArrowUp',D:'ArrowDown',L:'ArrowLeft',R:'ArrowRight'};
  let g=boot();g.run(100);g.shot('p1');ok('first tip',/밀어서/.test(g.$('tip').textContent));ok('undo disabled',g.$('undo').disabled);
  // 전체 문제를 방향키로 끝까지 푼다. 인자로 나눠 병렬 실행: node play.js 시작 끝
- const T=g.W.T,lv=i=>{let l=0;while(i>=T.SIZES[l])i-=T.SIZES[l++];return [l+1,i+1]},A=+process.argv[2]||0,Z=+process.argv[3]||T.PUZZLES.length;g=boot({w:120,h:130,store:{at:{i:A}}});g.run(40);
+ const T=g.W.T,HD=T.PUZZLES.findIndex((p,i)=>{const c=T.flat(p.cells),f=d=>!T.blocked(T.roll(c,d),p.bad);return i>9&&f('U')&&!f('D')}),lv=i=>{let l=0;while(i>=T.SIZES[l])i-=T.SIZES[l++];return [l+1,i+1]},A=+process.argv[2]||0,Z=+process.argv[3]||T.PUZZLES.length;g=boot({w:120,h:130,store:{at:{i:A}}});g.run(40);
  T.PUZZLES.forEach((P,i)=>{if(i<A||i>=Z)return;const s=T.solve(T.flat(P.cells),P.bad);ok('best '+i,s.length===P.best);ok('name '+i,g.$('name').textContent===`${lv(i)[0]}단계 ${lv(i)[1]}번`);
    for(const d of s){g.key(K[d]);g.run(290,290)}ok('win '+i,!g.$('win').hidden&&g.S().s[i]===1);if(i<Z-1){g.$('go').click();g.run(30)}});
  if(A){console.log('pass',pass,'fail',fail);return}
- g=boot({store:{at:{i:379,s:Object.fromEntries(T.PUZZLES.map((_,i)=>[i,1]).slice(0,379))}}});g.run(40);for(const d of T.solve(T.flat(T.PUZZLES[379].cells),T.PUZZLES[379].bad)){g.key(K[d]);g.run(290,290)}
- ok('last: no next',g.$('go').hidden&&g.$('next').disabled);g.$('open').click();ok('list',g.$('tabs').children.length===5&&g.$('lv').querySelectorAll('.ok').length===60&&/380 \/ 380/.test(g.$('sum').textContent));
+ g=boot({store:{at:{i:49,s:Object.fromEntries(T.PUZZLES.map((_,i)=>[i,1]).slice(0,49))}}});g.run(40);for(const d of T.solve(T.flat(T.PUZZLES[49].cells),T.PUZZLES[49].bad)){g.key(K[d]);g.run(290,290)}
+ ok('last: no next',g.$('go').hidden&&g.$('next').disabled);g.$('open').click();ok('list',g.$('tabs').children.length===5&&g.$('lv').querySelectorAll('.ok').length===10&&/50 \/ 50/.test(g.$('sum').textContent));
  g.$('tabs').children[1].click();g.$('lv').querySelectorAll('button')[4].click();g.run(50);ok('jump',g.$('name').textContent==='2단계 5번'&&!g.$('list').open);
  // 막힘, 되돌리기, 처음부터
- const P=T.PUZZLES[64];let c=T.flat(P.cells);const bad=Object.keys(K).find(d=>{const b=T.blocked(T.roll(c,d),P.bad);return b&&!b.wall}),good=Object.keys(K).find(d=>!T.blocked(T.roll(c,d),P.bad));
- console.log('2-2 badger-blocked dir',bad,'free',good);{const f=T.PUZZLES.findIndex((p,i)=>i>70&&Object.keys(K).some(d=>{const b=T.blocked(T.roll(T.flat(p.cells),d),p.bad);return b&&!b.wall})),p=T.PUZZLES[f],e=Object.keys(K).find(d=>{const b=T.blocked(T.roll(T.flat(p.cells),d),p.bad);return b&&!b.wall});
+ const P=T.PUZZLES[14];let c=T.flat(P.cells);const bad=Object.keys(K).find(d=>{const b=T.blocked(T.roll(c,d),P.bad);return b&&!b.wall}),good=Object.keys(K).find(d=>!T.blocked(T.roll(c,d),P.bad));
+ console.log('2-2 badger-blocked dir',bad,'free',good);{const f=T.PUZZLES.findIndex((p,i)=>i>14&&Object.keys(K).some(d=>{const b=T.blocked(T.roll(T.flat(p.cells),d),p.bad);return b&&!b.wall})),p=T.PUZZLES[f],e=Object.keys(K).find(d=>{const b=T.blocked(T.roll(T.flat(p.cells),d),p.bad);return b&&!b.wall});
   const q=boot({store:{at:{i:f}}});q.run(40);q.key(K[e]);q.run(150);q.shot('blocked');ok('badger msg',/오소리/.test(q.$('tip').textContent));q.run(400);ok('blocked roll not kept',q.S().m[f]==='')}
- g.key(K[good]);g.run(300);ok('counted',g.S().m[64]===good);g.key('z',{ctrlKey:true});g.run(300);ok('undo',g.S().m[64]==='');g.key(K[good]);g.run(300);g.$('undo').click();g.run(300);ok('undo btn',g.S().m[64]==='');
- g.key(K[good]);g.run(300);g.$('reset').click();g.run(50);ok('reset',g.S().m[64]===''&&g.$('undo').disabled);
+ g.key(K[good]);g.run(300);ok('counted',g.S().m[14]===good);g.key('z',{ctrlKey:true});g.run(300);ok('undo',g.S().m[14]==='');g.key(K[good]);g.run(300);g.$('undo').click();g.run(300);ok('undo btn',g.S().m[14]==='');
+ g.key(K[good]);g.run(300);g.$('reset').click();g.run(50);ok('reset',g.S().m[14]===''&&g.$('undo').disabled);
  // 힌트만 따라 풀기: 별 2개 제한
- for(let i=0;i<60&&g.$('win').hidden;i++){g.$('hint').click();g.run(30);if(i===2)g.shot('hint');const d=T.solve;const st=g.S().m[64];let q=T.flat(P.cells);for(const m of st)q=T.roll(q,m);g.key(K[T.solve(q,P.bad)[0]]);g.run(300)}
+ for(let i=0;i<60&&g.$('win').hidden;i++){g.$('hint').click();g.run(30);if(i===2)g.shot('hint');const d=T.solve;const st=g.S().m[14];let q=T.flat(P.cells);for(const m of st)q=T.roll(q,m);g.key(K[T.solve(q,P.bad)[0]]);g.run(300)}
  ok('hint win',!g.$('win').hidden&&/푼 문제/.test(g.$('wr').textContent));ok('keeps best 3',!g.$('count').hidden);g.$('again').click();g.run(30);ok('again',g.$('win').hidden);
  // 터치: 밀기, 화살표 누르기, 짧게 밀었다 놓기, 오른쪽 버튼 무시
  g=boot();g.run(50);const s=T.solve(T.flat(T.PUZZLES[0].cells),[]);const V=T.makeView(g.w,g.h,T.FULL),D={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[s[0]];
@@ -52,10 +52,14 @@ if(require.main===module)(async()=>{await loadArt();
  const tap={U:[cx,b[1]-18],D:[cx,b[3]+18],L:[b[0]-18,cy],R:[b[2]+18,cy]}[s[1]];g.ptr('pointerdown',...tap,2);g.ptr('pointerup',...tap,2);g.run(300);ok('right button ignored',g.S().m[0].length===1);g.ptr('pointerdown',...tap);g.ptr('pointerup',...tap);g.run(300);ok('tap arrow',g.S().m[0]===s.slice(0,2));
  g.ptr('pointerdown',180,250);g.ptr('pointermove',180,220);g.ptr('pointercancel',180,220);g.run(300);ok('cancel',g.S().m[0].length===2);
  // 새로고침 복원, 손상된 저장값, 영어, 소리
- const saved=g.W.localStorage.getItem('rolling-hedgehogs-3');let r=boot({store:{'rolling-hedgehogs-3':saved}});r.run(50);ok('restore',!r.$('undo').disabled&&r.S().m[0].length===2);r=boot({store:{'rolling-hedgehogs-1':'{"i":13,"m":{},"s":{"0":3,"13":2,"59":1},"snd":0,"lang":"en"}'}});r.run(50);{const F=r.W.T.OLD60;ok('old save moved',r.S().i===F[13]&&r.S().s[F[59]]===1&&Object.keys(r.S().s).length===3&&r.S().lang==='en');const O=r.W.T.OLD300,all=Object.fromEntries(O.map((_,i)=>[i,1]));r=boot({store:{'rolling-hedgehogs-2':JSON.stringify({i:250,m:{},s:all,snd:1,lang:'ko'})}});r.run(50);const k=Object.keys(r.S().s).map(Number);ok('300 solved kept',k.length===300&&O.every(j=>k.includes(j))&&r.S().i===O[250]);r.$('open').click();r.$('tabs').children[2].click();ok('level 3 list',r.$('lv').children.length===100&&r.$('lv').querySelectorAll('.ok').length===60&&/300 \/ 380/.test(r.$('sum').textContent));r.$('shut').click();const w=r.W.localStorage.getItem('rolling-hedgehogs-3');r=boot({store:{'rolling-hedgehogs-3':w}});r.run(50);ok('new save reload',Object.keys(r.S().s).length===300)}r=boot({store:{'rolling-hedgehogs-2':'{"i":999,"m":{"0":"XYZ"}}'}});r.run(50);ok('bad save',/1단계 1번/.test(r.$('name').textContent));r=boot({store:{'rolling-hedgehogs-2':'nope'}});r.run(50);ok('broken json',r.errs.length===0);
- r=boot({store:{at:{i:320}}});r.run(40);r.key('ArrowDown');r.run(60);r.$('hint').click();r.run(600);ok('hint during animation',/노란/.test(r.$('tip').textContent));r.key('ArrowUp');r.run(600);r.key('ArrowUp');r.run(60);r.$('reset').click();r.run(600);ok('reset during animation',r.S().m[320]===''&&r.$('undo').disabled);
+ const saved=g.W.localStorage.getItem('rolling-hedgehogs-3');let r=boot({store:{'rolling-hedgehogs-3':saved}});r.run(50);ok('restore',!r.$('undo').disabled&&r.S().m[0].length===2);r=boot({store:{'rolling-hedgehogs-1':'{"i":13,"m":{},"s":{"0":3,"13":2,"59":1},"snd":0,"lang":"en"}'}});r.run(50);{const F=r.W.T.OLD60;ok('old save moved',r.S().i===Math.max(0,F[13])&&!!r.S().s[0]&&Object.keys(r.S().s).length===[0,13,59].filter(i=>F[i]>=0).length&&r.S().lang==='en');
+  const O=r.W.T.OLD300,kept=O.filter(j=>j>=0),at=O.findIndex(j=>j>20);r=boot({store:{'rolling-hedgehogs-2':JSON.stringify({i:at,m:{},s:Object.fromEntries(O.map((_,i)=>[i,1])),snd:1,lang:'ko'})}});r.run(50);const k=Object.keys(r.S().s).map(Number);ok('300 save: kept puzzles solved',k.length===kept.length&&kept.every(j=>k.includes(j))&&r.S().i===O[at]);
+  // 380문제 판 기록: 남은 문제는 표시하고, 뺀 문제의 기록도 저장소에 남긴다
+  const ids=require(ROOT+'tools/puzzles380.js').PUZZLES.map(p=>p.id),raw=()=>JSON.parse(r.W.localStorage.getItem('rolling-hedgehogs-3'));r=boot({store:{'rolling-hedgehogs-3':JSON.stringify({i:ids[200],m:{},s:Object.fromEntries(ids.map(k=>[k,1])),snd:1,lang:'ko'})}});r.run(50);r.$('open').click();r.$('tabs').children[2].click();
+  ok('380 save list',r.$('lv').children.length===10&&r.$('lv').querySelectorAll('.ok').length===10&&/50 \/ 50/.test(r.$('sum').textContent));r.$('shut').click();r.key('ArrowUp');r.run(400);ok('380 save not lost',Object.keys(raw().s).length===380&&!r.errs.length)}r=boot({store:{'rolling-hedgehogs-2':'{"i":999,"m":{"0":"XYZ"}}'}});r.run(50);ok('bad save',/1단계 1번/.test(r.$('name').textContent));r=boot({store:{'rolling-hedgehogs-2':'nope'}});r.run(50);ok('broken json',r.errs.length===0);
+ r=boot({store:{at:{i:HD}}});r.run(40);r.key('ArrowDown');r.run(60);r.$('hint').click();r.run(600);ok('hint during animation',/노란/.test(r.$('tip').textContent));r.key('ArrowUp');r.run(600);r.key('ArrowUp');r.run(60);r.$('reset').click();r.run(600);ok('reset during animation',r.S().m[HD]===''&&r.$('undo').disabled);
  r=boot();r.run(40);{const m={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};const sw=d=>{r.ptr('pointerdown',180,250);r.ptr('pointermove',180+m[d][0]*30,250+m[d][1]*30);r.ptr('pointermove',180+m[d][0]*70,250+m[d][1]*70);r.ptr('pointerup',180+m[d][0]*70,250+m[d][1]*70)};r.key(K[s[0]]);r.run(60);sw(s[1]);r.run(700);ok('swipe during roll',r.S().m[0]===s.slice(0,2));sw(s[2]);r.run(700);ok('swipe win',!r.$('win').hidden)}
- r=boot({store:{at:{i:320}}});r.run(40);r.key('ArrowDown');r.run(60);r.key('ArrowUp');r.run(900);ok('key during bump',r.S().m[320]==='U');
+ r=boot({store:{at:{i:HD}}});r.run(40);r.key('ArrowDown');r.run(60);r.key('ArrowUp');r.run(900);ok('key during bump',r.S().m[HD]==='U');
  r=boot({lang:'en-US'});r.run(50);ok('english',r.$('title').textContent==='Rolling Hedgehogs'&&!/[가-힣]/.test(r.W.document.querySelector('main').textContent.replace('한국어','')));r.$('lang').click();ok('to korean',r.$('title').textContent==='데굴데굴 고슴도치');r.$('snd').click();ok('sound off',r.S().snd===0);
  // 시점 변경: 저장, 복원, 바뀐 시점에서 화살표 누르기, 굴리는 중 전환
  r=boot();r.run(50);for(const [i,n] of [[1,'탑뷰'],[2,'쿼터뷰'],[0,'기본']]){r.$('view').click();r.run(600);r.shot('view'+i);ok('view '+n,r.S().v===i&&r.$('view').textContent===n)}
@@ -65,7 +69,7 @@ if(require.main===module)(async()=>{await loadArt();
  r=boot({store:{'rolling-hedgehogs-3':'{"v":9}'}});r.run(50);ok('bad view',r.$('view').textContent==='기본');
  // 좌우 회전: 네 방향 모두에서 방향키, 화살표, 밀기가 화면 방향을 따른다
  const RG='URDL',scr=(d,y)=>RG[(RG.indexOf(d)+y)%4],XY={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
- for(let y=0;y<4;y++)for(const v of [0,1,2]){const Q=T.PUZZLES[130+y*20+v],a=T.solve(T.flat(Q.cells),Q.bad);r=boot({store:{'rolling-hedgehogs-3':JSON.stringify({i:Q.id,v,m:{},s:{}})}});r.run(50);
+ for(let y=0;y<4;y++)for(const v of [0,1,2]){const Q=T.PUZZLES[20+y*7+v],a=T.solve(T.flat(Q.cells),Q.bad);r=boot({store:{'rolling-hedgehogs-3':JSON.stringify({i:Q.id,v,m:{},s:{}})}});r.run(50);
   for(let i=0;i<y;i++){r.$('right').click();r.run(i?500:150)}r.run(500);ok('yaw '+y,(r.S().y||0)===y);if(!v)r.shot('yaw'+y);
   r.key(K[scr(a[0],y)]);r.run(300);ok('key y'+y+v,r.S().m[r.S().i]===a[0]);
   let q=T.roll(T.flat(Q.cells),a[0]);const b=T.pieceBox(T.makeView(r.w,r.h,T.full(y*Math.PI/2),T.PITCH[v],y*Math.PI/2),q.map(c=>({c}))),x=(b[0]+b[2])/2,z=(b[1]+b[3])/2,p={U:[x,b[1]-12],D:[x,b[3]+12],L:[b[0]-12,z],R:[b[2]+12,z]}[scr(a[1],y)];r.ptr('pointerdown',...p);r.ptr('pointerup',...p);r.run(300);ok('arrow y'+y+v,r.S().m[r.S().i]===a.slice(0,2));
