@@ -33,6 +33,7 @@ header .b{font-size:15px;padding:6px 10px}
 #tip{grid-area:tip;margin:0;text-align:center;font-weight:600;font-size:16px;line-height:1.35;min-height:2.7em;display:grid;place-items:center;text-wrap:balance}
 #stage{grid-area:stage;position:relative;height:clamp(300px,calc(100dvh - 344px),min(116vw,640px));margin:0 -8px}
 #cv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#peek{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(300px,74%);aspect-ratio:2/1;border-radius:18px;background:#c4e6ee;border:4px solid var(--card);box-shadow:0 4px 0 var(--line),0 12px 26px #0005;pointer-events:none}#peek[hidden]{display:none}
 #cam{grid-area:cam;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cam .b{font-size:16px;min-height:44px;padding:4px 6px}#cam [aria-pressed=true]{background:var(--go);color:var(--gt)}
 #bar{grid-area:bar;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #win{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(330px,92%);background:var(--card);border-radius:20px;padding:16px;text-align:center;box-shadow:0 6px 0 var(--line),0 14px 30px #0005}
@@ -40,7 +41,7 @@ header .b{font-size:15px;padding:6px 10px}
 .go{background:var(--go);color:var(--gt)}
 #how{grid-area:how;align-content:start;list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}#how li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}
 #app{grid-area:app}#app .b{width:100%}#app p{margin:8px 0 0;font-size:15px;line-height:1.4;text-align:center}#app [hidden]{display:none}
-#how canvas{display:block;width:112px;height:78px;border-radius:12px;background:#8fc65a}#how p{margin:0;font-size:16px;line-height:1.4}#how b{display:block;font-size:20px;line-height:1.2}
+#how canvas{display:block;width:112px;height:78px;border-radius:12px;background:#8fc65a}#h0{background:#c4e6ee}#how p{margin:0;font-size:16px;line-height:1.4}#how b{display:block;font-size:20px;line-height:1.2}
 dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(540px,calc(100vw - 24px));max-height:min(86vh,760px);padding:0 16px 18px;overflow-y:auto}dialog::backdrop{background:#1b0f05a6}
 #top{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:10px;padding:14px 0 8px;z-index:1}#top h2{font-size:26px;line-height:1.1}#sum{flex:1;font-size:15px;color:var(--soft)}
 #tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 14px}#tabs .b{padding:4px 2px;font-size:clamp(13px,4vw,17px);background:var(--bg);box-shadow:none}#tabs [aria-pressed=true]{background:var(--go);color:var(--gt)}
@@ -69,8 +70,8 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width
 <main>
 <header><h1 id="title">데굴데굴 고슴도치</h1><button type="button" class="b" id="lang">English</button><button type="button" class="b" id="snd" aria-label="소리"></button></header>
 <div id="nav"><button type="button" class="b" id="prev" aria-label="이전 문제"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><div><div id="name"></div><div id="count" hidden></div></div><button type="button" class="b" id="next" aria-label="다음 문제"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
-<p id="tip" role="status">고슴도치를 밀어서 굴리세요. 낮은 울타리 밖에서 엄마가 기다립니다.</p>
-<div id="stage"><canvas id="cv" role="img"></canvas>
+<p id="tip" role="status">밀어서 굴리세요. 낮은 울타리를 다리 사이에 끼우면 넘어갑니다.</p>
+<div id="stage"><canvas id="cv" role="img"></canvas><canvas id="peek" aria-hidden="true" hidden></canvas>
 <section id="win" hidden aria-live="polite"><h2 id="wt"></h2><p id="wr"></p><div><button type="button" class="b" id="again"></button><button type="button" class="b go" id="go"></button></div></section></div>
 <div id="cam" role="group"><button type="button" class="b" id="topview"></button><button type="button" class="b" id="quarter"></button></div>
 <div id="bar"><button type="button" class="b" id="undo">되돌리기</button><button type="button" class="b" id="reset">처음부터</button><button type="button" class="b" id="hint">힌트</button><button type="button" class="b" id="open">문제 목록</button></div>
@@ -78,5 +79,5 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width
 <div id="app"><button type="button" class="b" id="inst" hidden></button><p id="ios" role="status" hidden></p></div>
 </main>
 <dialog id="list" aria-labelledby="lt"><div id="top"><h2 id="lt">문제 목록</h2><span id="sum"></span><button type="button" class="b" id="shut" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="tabs"></div><div id="lv"></div></dialog>
-<script src="engine.js?v=cc17518f"></script><script src="puzzles.js?v=cc17518f"></script><script src="draw.js?v=cc17518f"></script><script src="game.js?v=cc17518f"></script>
+<script src="engine.js?v=6ba43340"></script><script src="puzzles.js?v=6ba43340"></script><script src="draw.js?v=6ba43340"></script><script src="game.js?v=6ba43340"></script>
 </body></html>

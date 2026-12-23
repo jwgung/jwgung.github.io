@@ -10,7 +10,7 @@ function boot({w=374,h=400,store={},lang='ko-KR'}={}){
   let now=1000,raf=[];W.requestAnimationFrame=f=>raf.push(f);W.performance.now=()=>now;Object.defineProperty(W.navigator,'language',{value:lang});
   for(const k in store)if(k!=='at')W.localStorage.setItem(k,store[k]);if(store.at){const src=fs.readFileSync(D+'puzzles.js','utf8').match(/^  .*'$|^  .*',$/gm).join('').match(/'[^']+'/g).map(q=>q.slice(1,-1)),m=x=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[src[k],v]));W.localStorage.setItem('rolling-hedgehogs-3',JSON.stringify({snd:1,lang:'',i:src[store.at.i||0],m:m(store.at.m),s:m(store.at.s)}))}
   W.HTMLCanvasElement.prototype.getContext=function(){this._c=this._c||createCanvas(this.width,this.height);if(this._c.width!==this.width||this._c.height!==this.height)this._c=createCanvas(this.width,this.height);const g=this._c.getContext('2d');if(!g._w){g._w=1;const o=g.drawImage.bind(g);g.drawImage=(s,...a)=>o(s._c||s,...a)}return g};
-  const size=function(k){return function(){return this.id==='cv'?k?h:w:k?78:112}};Object.defineProperty(W.HTMLCanvasElement.prototype,'clientWidth',{get:size(0)});Object.defineProperty(W.HTMLCanvasElement.prototype,'clientHeight',{get:size(1)});
+  const size=function(k){return function(){return this.id==='cv'?k?h:w:this.id==='peek'?k?146:292:k?78:112}};Object.defineProperty(W.HTMLCanvasElement.prototype,'clientWidth',{get:size(0)});Object.defineProperty(W.HTMLCanvasElement.prototype,'clientHeight',{get:size(1)});
   W.devicePixelRatio=2;W.ResizeObserver=class{constructor(f){this.f=f}observe(){}};W.HTMLDialogElement.prototype.showModal=function(){this.open=true};W.HTMLDialogElement.prototype.close=function(){this.open=false};
   W.HTMLCanvasElement.prototype.setPointerCapture=()=>{};W.setInterval=()=>0;
   // 크기를 먼저 정한 캔버스에 문맥을 붙이기 위해 width 변경 시 새 캔버스를 만든다
@@ -77,6 +77,11 @@ push(18);g.ptr('pointerup',180+D[0]*18,250+D[1]*18);g.run(500);ok('slow short pu
   r.key(K[a[3]]);r.run(60);r.$(VB[1-v]).click();r.run(900);ok('view during roll',r.S().m[r.S().i]===a.slice(0,4)&&r.S().view===1-v);
   for(const d of a.slice(4)){r.key(K[d]);r.run(400,400)}ok('win '+v+n,!r.$('win').hidden&&!r.errs.length);r.run(1500);r.shot('won'+v)}
  for(const o of ['{"v":2,"y":3}','{"v":0}','{"view":9}']){r=boot({store:{'rolling-hedgehogs-3':o}});r.run(50);ok('old view save',on(0)&&r.S().view===0&&!['v','y'].some(k=>k in JSON.parse(r.W.localStorage.getItem('rolling-hedgehogs-3')))&&!r.errs.length)}
+ // 목표 동작 안내: 처음 하는 사람에게는 조작할 때까지, 낮은 울타리에 잘못 부딪히면 한 번 보여 준다
+ r=boot();ok('peek waits',r.$('peek').hidden);r.run(900);ok('peek for new player',!r.$('peek').hidden);r.run(9000);ok('peek loops',!r.$('peek').hidden);r.key(K[s[0]]);r.run(60);ok('peek ends on move',r.$('peek').hidden);r.run(6000);ok('peek stays off',r.$('peek').hidden&&!r.errs.length);
+ r=boot({store:{at:{i:0,s:{0:1,1:1,2:1}}}});r.run(1500);ok('no peek after 3 solved',r.$('peek').hidden);
+ {let gates=0,walls=0;for(const [k,p] of T.PUZZLES.entries()){if(gates&&walls)break;for(const d of 'UDLR'){const c=T.flat(p.cells),b=T.blocked(T.roll(c,d),p.bad);if(!b||!b.wall)continue;const gate=d==='U'&&b.cells.some(q=>q[1]===-1&&(q[0]===3||q[0]===4));if(gate?gates:walls)continue;gate?gates++:walls++;
+   r=boot({store:{at:{i:k,s:{0:1,1:1,2:1,3:1,4:1}}}});r.run(50);r.key(K[d]);r.run(1200);ok('bump '+k+d+gate,r.$('peek').hidden===!gate&&(gate?/다리 사이/:/높은 울타리/).test(r.$('tip').textContent)&&r.S().m[k]==='');if(gate){r.run(4500);ok('gate peek once',r.$('peek').hidden&&!r.errs.length)}}}ok('bump cases',gates&&walls)}
  // 앱 설치 버튼: 브라우저가 설치를 허용할 때만 보이고, 누르면 설치 창을 한 번 연다
  r=boot();r.run(50);ok('install hidden',r.$('inst').hidden&&r.$('ios').hidden);{let n=0;const e=new r.W.Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>n++;e.userChoice=Promise.resolve();r.W.dispatchEvent(e);ok('install shown',e.defaultPrevented&&!r.$('inst').hidden&&r.$('inst').textContent==='앱 설치');r.$('inst').click();r.$('inst').click();ok('install once',n===1&&r.$('inst').hidden&&!r.errs.length)}
  r=boot({lang:'en-US'});r.run(50);ok('english views',r.$('quarter').textContent==='Angled'&&r.$('topview').textContent==='Top');
