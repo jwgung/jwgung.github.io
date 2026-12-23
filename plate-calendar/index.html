@@ -29,7 +29,7 @@ h1{font-size:20px;color:var(--soft)}h2{font-size:22px;margin-bottom:10px}
 header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 12px;margin-bottom:10px}
 #goal{font-size:clamp(32px,8.6vw,46px);display:flex;gap:.24em;white-space:nowrap}
 #goal span{border-bottom:4px solid var(--sun)}#goal span.hid{opacity:.45;border-bottom-style:dotted}
-#lang{justify-self:end;align-self:center;border:0;background:none;color:var(--soft);font:inherit;font-size:15px;padding:10px 0 10px 14px;margin:-10px 0;cursor:pointer}#lang:hover{color:var(--ink)}
+.lk{border:0;background:none;color:var(--soft);font:inherit;font-size:15px;padding:10px 0 10px 14px;margin:-10px 0;cursor:pointer;white-space:nowrap}.lk:hover{color:var(--ink)}#lang{justify-self:end;align-self:center}#ttl{display:flex;align-items:center;min-width:0}#home{color:var(--sun)}
 #time{text-align:right;font-size:28px;font-variant-numeric:tabular-nums}
 #msg{margin:10px 0 0;min-height:48px;font-size:15px;line-height:1.6}
 #msg.good{color:var(--sun);font-weight:600}
@@ -47,16 +47,16 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap
 .pc.sel{z-index:5}.pc.sel .o{stroke:#fff;stroke-width:.11}.pc.bad .o{stroke:var(--red);stroke-width:.13}
 .pc .o{stroke:#0000;stroke-width:0}
 #ghost{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;overflow:visible;z-index:1}
-.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
 .b{min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;line-height:1.25;padding:4px;cursor:pointer}
-.b{display:flex;align-items:center;justify-content:center;gap:7px}.b[hidden]{display:none}.i{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#lang{display:flex;align-items:center;gap:5px}#lang .i{width:17px;height:17px}
+.b{display:flex;align-items:center;justify-content:center;gap:7px}.b[hidden]{display:none}.i{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lk{display:flex;align-items:center;gap:5px}.lk[hidden]{display:none}.lk .i{width:17px;height:17px}
 .b:hover{background:var(--deep)}.b:disabled{opacity:.45;cursor:default}
 .b[aria-pressed=true],.main{background:var(--sun);border-color:var(--sun);color:#17363b}.main:hover{background:#ffe07a}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media(max-width:420px){.bar{gap:5px}.bar .b{flex-direction:column;gap:3px;min-height:56px;font-size:13px;padding:4px 2px;white-space:nowrap}}
+@media(max-width:420px){h1{white-space:nowrap}:root[lang=en] h1{font-size:17px}.lk{padding-left:10px}.bar{gap:5px}.bar .b{flex-direction:column;gap:3px;min-height:56px;font-size:13px;padding:4px 2px;white-space:nowrap}}
 #win{position:absolute;left:0;right:0;bottom:0;display:grid;align-content:center;gap:10px;text-align:center;z-index:6}
 #win[hidden]{display:none}#win p{margin:0}#win .do{font-size:30px}
-#win div{display:flex;gap:8px;justify-content:center}#win .b{padding:4px 18px}
+#win div{display:flex;gap:8px;justify-content:center}#win .b{padding:4px 14px}
 aside{display:grid;gap:26px;align-content:start}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.b small{display:block;font-weight:400;font-size:13px}
 .snd{width:100%;margin-top:10px}
@@ -66,16 +66,16 @@ aside{display:grid;gap:26px;align-content:start}
 #how{display:grid;gap:8px}#how div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}#how svg{display:block;width:120px;height:66px;background:var(--deep);border-radius:10px}#how b{display:block;font-size:17px;line-height:1.3}#how span{display:block;font-size:15px;line-height:1.4;color:var(--soft)}#note{margin:12px 0 0;font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pc{transition:none}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-rot" viewBox="0 0 24 24"><path d="M19.6 13.5A7.8 7.8 0 1 1 17.8 6.6L20 8.8M20 4v4.8h-4.8"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h10a5 5 0 0 1 0 10H9"/></symbol><symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21.5h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0 0 12 3z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6V3.5h6V6M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/></symbol><symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"/></symbol><symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16.2 9.7l4.6 4.6M20.8 9.7l-4.6 4.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-inst" viewBox="0 0 24 24"><path d="M12 3.500v10.500M7.800 10l4.200 4.200 4.200-4.200M4.500 16v4.500h15V16"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.3 12h17.4M12 3c3.6 3.5 3.6 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol><symbol id="i-lv0" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600" opacity=".3"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv1" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv2" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-rot" viewBox="0 0 24 24"><path d="M19.6 13.5A7.8 7.8 0 1 1 17.8 6.6L20 8.8M20 4v4.8h-4.8"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h10a5 5 0 0 1 0 10H9"/></symbol><symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21.5h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0 0 12 3z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6V3.5h6V6M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/></symbol><symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"/></symbol><symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16.2 9.7l4.6 4.6M20.8 9.7l-4.6 4.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M3.500 7H7c5 0 5 10 10 10h3M3.500 17H7c1.700 0 2.800-1.100 3.700-2.600M13.300 9.600C14.200 8.100 15.300 7 17 7h3M17.500 4l3 3-3 3M17.500 14l3 3-3 3"/></symbol><symbol id="i-inst" viewBox="0 0 24 24"><path d="M12 3.500v10.500M7.800 10l4.200 4.200 4.200-4.200M4.500 16v4.500h15V16"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.3 12h17.4M12 3c3.6 3.5 3.6 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol><symbol id="i-lv0" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600" opacity=".3"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv1" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv2" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600"/></symbol></svg>
 <main>
 <section id="play">
-<header><h1 data-t="h1">펜토미노 달력</h1><button id="lang" lang="en"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>English</span></button><div id="goal" class="do"></div><div id="time" class="do">0:00</div></header>
+<header><div id="ttl"><h1 data-t="h1">펜토미노 달력</h1><button id="home" class="lk" hidden><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="home"></span></button></div><button id="lang" class="lk" lang="en"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>English</span></button><div id="goal" class="do"></div><div id="time" class="do">0:00</div></header>
 <div id="stage">
 <div id="frame"><div id="board" role="img"></div></div>
 <div id="tray"></div>
-<div id="win" hidden><p class="do" data-t="win">퍼즐 완료</p><p id="res"></p><div><button class="b main" id="again"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span></span></button></div></div>
+<div id="win" hidden><p class="do" data-t="win">퍼즐 완료</p><p id="res"></p><div><button class="b" id="next"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span data-t="next"></span></button><button class="b" id="again"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span></span></button></div></div>
 </div>
-<div class="bar"><button class="b" id="rot"><svg class="i" aria-hidden="true"><use href="#i-rot"/></svg><span data-t="rot">회전</span></button><button class="b" id="undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="undo">되돌리기</span></button><button class="b" id="hint"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg><span data-t="hint">힌트</span></button><button class="b" id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset">초기화</span></button></div>
+<div class="bar"><button class="b" id="rot"><svg class="i" aria-hidden="true"><use href="#i-rot"/></svg><span data-t="rot">회전</span></button><button class="b" id="undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="undo">되돌리기</span></button><button class="b" id="hint"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg><span data-t="hint">힌트</span></button><button class="b" id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset">초기화</span></button><button class="b" id="more"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span data-t="more">다른 날짜</span></button></div>
 <p id="msg" role="status" aria-live="polite"></p>
 </section>
 <aside>
@@ -95,33 +95,35 @@ const BLOCK=53;
 const COARSE=matchMedia("(pointer:coarse)").matches;
 const TX={
 ko:{title:"펜토미노 달력",h1:"펜토미노 달력",win:"퍼즐 완료",rot:"회전",undo:"되돌리기",hint:"힌트",reset:"초기화",level:"난이도",rules:"하는 방법",
- lv:["쉬움","보통","어려움"],pre:n=>n?n+"개 배치":"배치 없음",on:"소리 켜짐",off:"소리 꺼짐",inst:"앱 설치",ios:"Safari의 공유 버튼을 누르고 \"홈 화면에 추가\"를 선택하세요.",again:"다시 풀기",late:"오늘의 문제 풀기",other:"English",
+ lv:["쉬움","보통","어려움"],pre:n=>n?n+"개 배치":"배치 없음",on:"소리 켜짐",off:"소리 꺼짐",inst:"앱 설치",ios:"Safari의 공유 버튼을 누르고 \"홈 화면에 추가\"를 선택하세요.",again:"다시 풀기",more:"다른 날짜",next:"다른 날짜 풀기",home:"오늘 문제",late:"오늘의 문제 풀기",other:"English",
  play:"게임",goal:"목표 날짜",time:"경과 시간",board:"9열 6행 달력 보드",tray:"조각 보관함",
  mon:m=>m+1+"월",day:d=>d+"일",wd:w=>"일월화수목금토"[w]+"요일",bm:m=>m+1+"월",bw:w=>"일월화수목금토"[w],blank:"빈칸",
- rec:(m,n)=>`${m+1}월 완료 ${n}일`,res:(l,t,h)=>`${l} 난이도, 시간 ${t}, 힌트 ${h}회`,
+ rec:(m,n,x)=>`${m+1}월 완료 ${n}일${x?`, 다른 날짜 완료 ${x}개`:""}`,res:(l,t,h)=>`${l} 난이도, 시간 ${t}, 힌트 ${h}회`,
  pc:(p,st)=>`${p} 조각, ${["보관함","보드에 놓임","미리 배치됨"][st]}`,
  start:()=>"노란색 세 칸만 남기고 조각 10개를 모두 놓으세요.",
+ extra:()=>"다른 날짜의 문제입니다. 노란색 세 칸만 남기세요.",
  solved:()=>"완료한 문제입니다.",left:()=>"목표 날짜만 남았습니다.",wrong:a=>`조각을 모두 놓았지만 남은 칸이 목표와 다릅니다. 남은 칸: ${a.map(label).join(", ")}`,
  pickFirst:()=>"조각을 먼저 누르세요.",locked:()=>"미리 배치된 조각은 옮길 수 없습니다.",
  space:f=>`공간이 부족하여 ${f?"뒤집을":"회전할"} 수 없습니다. 조각을 보드 밖으로 뺀 뒤 ${f?"뒤집으세요":"회전하세요"}.`,
  chosen:p=>`${p} 조각 선택됨.`,cant:()=>"놓을 수 없는 위치입니다.",full:()=>"이 방향으로 놓을 빈자리가 없습니다. 회전하거나 뒤집어 보세요.",undone:()=>"한 단계 되돌렸습니다.",moved:n=>`조각 ${n}개를 보관함으로 옮겼습니다.`,
  dead:n=>`현재 배치로는 완성할 수 없습니다. 빨간 테두리 조각 ${n}개를 빼야 합니다. 힌트를 다시 누르면 보관함으로 옮깁니다.`,
  hinted:(p,n)=>`${p} 조각을 놓았습니다. 남은 조각 ${n}개.`,none:()=>"보드에 놓은 조각이 없습니다.",cleared:()=>"놓은 조각을 모두 보관함으로 옮겼습니다. 되돌리기로 취소할 수 있습니다.",newday:()=>"날짜가 바뀌어 오늘의 문제를 불러왔습니다.",
- how:[["목표","노란색 세 칸만 남기고 모두 덮기"],["놓기","조각을 끌어서 보드에 놓기"],["회전",COARSE?"조각 누르기":"조각 클릭"],["뒤집기",COARSE?"조각을 옆이나 위아래로 스와이프":"조각을 누른 채 짧고 빠르게 밀기"],COARSE?["빼기","조각을 보드 밖으로 끌기"]:["빼기·넣기","조각 오른쪽 클릭"]],note:"점이 있는 조각은 고정입니다. 매일 새 문제가 나옵니다."},
+ how:[["목표","노란색 세 칸만 남기고 모두 덮기"],["놓기","조각을 끌어서 보드에 놓기"],["회전",COARSE?"조각 누르기":"조각 클릭"],["뒤집기",COARSE?"조각을 옆이나 위아래로 스와이프":"조각을 누른 채 짧고 빠르게 밀기"],COARSE?["빼기","조각을 보드 밖으로 끌기"]:["빼기·넣기","조각 오른쪽 클릭"]],note:"점이 있는 조각은 고정입니다. 매일 새 문제가 나오고, 다른 날짜의 문제도 풀 수 있습니다."},
 en:{title:"Pentomino Calendar",h1:"Pentomino Calendar",win:"Puzzle complete",rot:"Rotate",undo:"Undo",hint:"Hint",reset:"Reset",level:"Difficulty",rules:"How to play",
- lv:["Easy","Normal","Hard"],pre:n=>n+" placed",on:"Sound on",off:"Sound off",inst:"Install app",ios:"In Safari, tap the Share button, then choose \"Add to Home Screen\".",again:"Play again",late:"Play today's puzzle",other:"한국어",
+ lv:["Easy","Normal","Hard"],pre:n=>n+" placed",on:"Sound on",off:"Sound off",inst:"Install app",ios:"In Safari, tap the Share button, then choose \"Add to Home Screen\".",again:"Play again",more:"New date",next:"Another date",home:"Today",late:"Play today's puzzle",other:"한국어",
  play:"Game",goal:"Target date",time:"Elapsed time",board:"Calendar board, 9 columns by 6 rows",tray:"Piece tray",
  mon:m=>EM[m],day:d=>""+d,wd:w=>EW[w],bm:m=>EM[m].toUpperCase(),bw:w=>EW[w].slice(0,3).toUpperCase(),blank:"blank cell",
- rec:(m,n)=>`${EM[m]}: ${n} ${n===1?"day":"days"} completed`,res:(l,t,h)=>`${l}, time ${t}, ${h} ${h===1?"hint":"hints"}`,
+ rec:(m,n,x)=>`${EM[m]}: ${n} ${n===1?"day":"days"} completed${x?`, other dates: ${x}`:""}`,res:(l,t,h)=>`${l}, time ${t}, ${h} ${h===1?"hint":"hints"}`,
  pc:(p,st)=>`${p} piece, ${["in the tray","on the board","pre-placed"][st]}`,
  start:()=>"Place all 10 pieces and leave only the three yellow cells uncovered.",
+ extra:()=>"A puzzle for another date. Leave only the three yellow cells uncovered.",
  solved:()=>"This puzzle is complete.",left:()=>"Only the target date is left.",wrong:a=>`All pieces are placed, but the uncovered cells do not match the target. Uncovered: ${a.map(label).join(", ")}`,
  pickFirst:()=>"Select a piece first.",locked:()=>"Pre-placed pieces cannot be moved.",
  space:f=>`Not enough space to ${f?"flip":"rotate"}. Move the piece off the board, then ${f?"flip":"rotate"} it.`,
  chosen:p=>`${p} piece selected.`,cant:()=>"The piece does not fit there.",full:()=>"No space for the piece in this direction. Try rotating or flipping it.",undone:()=>"Undid one step.",moved:n=>`Moved ${n} ${n===1?"piece":"pieces"} back to the tray.`,
  dead:n=>`This layout cannot be completed. ${n===1?"The piece outlined in red has":`The ${n} pieces outlined in red have`} to be removed. Press Hint again to move ${n===1?"it":"them"} to the tray.`,
  hinted:(p,n)=>`Placed the ${p} piece. ${n} ${n===1?"piece":"pieces"} left.`,none:()=>"No pieces to clear.",cleared:()=>"Moved all your pieces back to the tray. Use Undo to restore them.",newday:()=>"The date has changed. Today's puzzle is loaded.",
- how:[["Goal","Cover everything except the three yellow cells"],["Place","Drag a piece onto the board"],["Rotate",COARSE?"Tap a piece":"Click a piece"],["Flip",COARSE?"Swipe a piece sideways, up or down":"Press a piece and flick it quickly"],COARSE?["Remove","Drag a piece off the board"]:["Remove or put back","Right-click a piece"]],note:"Pieces with a dot are fixed. A new puzzle comes every day."}};
+ how:[["Goal","Cover everything except the three yellow cells"],["Place","Drag a piece onto the board"],["Rotate",COARSE?"Tap a piece":"Click a piece"],["Flip",COARSE?"Swipe a piece sideways, up or down":"Press a piece and flick it quickly"],COARSE?["Remove","Drag a piece off the board"]:["Remove or put back","Right-click a piece"]],note:"Pieces with a dot are fixed. A new puzzle comes every day, and you can play other dates too."}};
 const EM="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),EW="Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
 const PCS=[["F","#ef6f5e",[[0,1],[1,0],[1,1],[1,2],[2,2]]],["I","#f4a63a",[[0,0],[1,0],[2,0],[3,0],[4,0]]],["L","#5aa9e6",[[0,0],[1,0],[2,0],[3,0],[3,1]]],["N","#b58be0",[[0,1],[0,2],[0,3],[1,0],[1,1]]],["P","#f28fb1",[[0,1],[0,2],[1,0],[1,1],[1,2]]],["T","#4cb58d",[[0,0],[0,1],[0,2],[1,1],[2,1]]],["U","#d98a5b",[[0,0],[0,1],[1,0],[2,0],[2,1]]],["V","#7f95ea",[[0,2],[1,2],[2,2],[2,1],[2,0]]],["Y","#c7c25a",[[0,2],[1,0],[1,1],[1,2],[1,3]]],["Z","#8fbcc0",[[0,0],[0,1],[1,1],[2,1],[2,2]]]];
 const LV=[6,3,0];
@@ -151,10 +153,12 @@ const KEY="pentomino-calendar-v1",pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const today=()=>iso(new Date());
 const sysLang=(navigator.language||"").toLowerCase().startsWith("ko")?"ko":"en";
-let store={done:{},sound:true,lv:1,games:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.games)store={...store,...s};for(const g of Object.values(store.games))if(g.win)store.done[g.date]??=1}catch{}
+let store={done:{},more:{},sound:true,lv:1,games:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.games)store={...store,...s};for(const g of Object.values(store.games))if(g.win)store[g.x?"more":"done"][g.date]??=1}catch{}
 let G=null,sel=-1,drag=null,bad=[],cs=40,bx=0,by=0,slots=[];
-const save=()=>{const k=G.date+"/"+G.lv,g=store.games;delete g[k];g[k]=G;const ks=Object.keys(g);while(ks.length>40)delete g[ks.shift()];store.lv=G.lv;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}};
+// G.x: 오늘 외 날짜의 추가 문제. 오늘 문제와 진행 상황, 완료 기록을 따로 저장한다
+const key=(date,lv,x)=>date+"/"+lv+(x?"/x":"");
+const save=()=>{const k=key(G.date,G.lv,G.x),g=store.games;delete g[k];g[k]=G;let ks=Object.keys(g);while(ks.length>40){const d=ks.find(i=>g[i].x&&i!==k)??ks[0];delete g[d];ks=ks.filter(i=>i!==d)}store.lv=G.lv;store.at=G.x?{date:G.date,day:G.day}:null;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}};
 const placed=()=>G.p.map((q,k)=>[k,q.o,q.x,q.y]).filter(q=>G.p[q[0]].x!=null);
 const occ=skip=>{const m={};for(const q of placed())if(q[0]!==skip)for(const c of at(...q))m[c]=q[0];return m};
 const free=(k,o,x,y)=>{if(!fits(k,o,x,y))return false;const m=occ(k);return at(k,o,x,y).every(c=>m[c]==null)};
@@ -164,27 +168,34 @@ const say=(k,...a)=>{last_=[k,a];$("msg").textContent=k?T()[k](...a):"";$("msg")
 const goalOf=s=>{const d=parse(s);return[AT["m"+(d.getMonth()+1)],AT[d.getDate()],AT["w"+d.getDay()]]};
 const label=i=>{const c=CELLS[i],t=T();return c==="_"?t.blank:c[0]==="m"?t.mon(c.slice(1)-1):c[0]==="w"?t.wd(+c[1]):t.day(c)};
 
-function load(date,lv,fresh){
-  const old=store.games[date+"/"+lv];
+let back=null; // 다른 날짜로 넘어오기 전 문제. 첫 조각을 움직이기 전에는 되돌리기로 돌아간다
+function load(date,lv,fresh,x){
+  const old=store.games[key(date,lv,x)];back=null;
   if(old&&!fresh&&Array.isArray(old.p)&&old.p.length===10)G=old;
   else{
-    const r=rng([...date].reduce((a,c)=>Math.imul(a,31)+c.charCodeAt()|0,lv+7)),n=LV[lv];
-    G={date,lv,p:PCS.map(()=>({o:Math.floor(r()*8),x:null,y:null})),t:0,hints:0,win:false,undo:[]};
+    const r=rng([...date].reduce((a,c)=>Math.imul(a,31)+c.charCodeAt()|0,lv+(x?107:7))),n=LV[lv];
+    G={date,lv,p:PCS.map(()=>({o:Math.floor(r()*8),x:null,y:null})),t:0,hints:0,win:false,undo:[],...(x?{x:1}:{})};
     if(n)for(const[k,o,x,y]of shuffle(solve(goalOf(date),[],r),r).slice(0,n))G.p[k]={o,x,y,lock:1};
   }
+  if(x)G.day=today();
   sel=-1;bad=[];drag=null;
   goalText();
   const g=goalOf(date);[...$("board").children].forEach((e,i)=>e.classList.toggle("t",g.includes(i)));
-  say(G.win?"solved":"start");
+  say(G.win?"solved":x?"extra":"start");
   save();side();draw(true)}
 
+// 올해 날짜 중 아직 완료하지 않은 날짜를 무작위로 고른다
+function more(){
+  if(drag)return;const y=new Date().getFullYear(),all=[];for(let d=new Date(y,0,1);d.getFullYear()===y;d.setDate(d.getDate()+1)){const s=iso(d);if(s!==today()&&s!==G.date)all.push(s)}
+  const left=all.filter(s=>!store.more[s]&&!store.done[s]),c=left.length?left:all,b=[G.date,G.lv,false,G.x];
+  load(c[Math.floor(Math.random()*c.length)],G.lv,!left.length,1);back=b;draw()}
 const push=()=>{G.undo.push(G.p.map(q=>({...q})));if(G.undo.length>200)G.undo.shift()};
 function after(){bad=[];save();draw();check()}
 function check(){
   if(G.win||placed().length<10)return;
   const m=occ(),g=goalOf(G.date),left=CELLS.map((_,i)=>i).filter(i=>i!==BLOCK&&m[i]==null);
   if(left.every(i=>g.includes(i))){
-    G.win=true;G.late=G.date!==today();store.done[G.date]=1;sel=-1;
+    G.win=true;G.late=!G.x&&G.date!==today();store[G.x?"more":"done"][G.date]=1;sel=-1;
     
     save();side();draw();say("left");beep("win");
     if(!calm)els.forEach((e,k)=>{const[h,w]=dim(OR[k][G.p[k].o]);e.g.style.transformOrigin=`${w/2}px ${h/2}px`;e.g.animate([{transform:"none"},{transform:"scale(.86)"},{transform:"none"}],{duration:380,delay:k*45})});
@@ -220,7 +231,7 @@ function draw(instant){
     const b=$("tray").children[k];b.setAttribute("aria-label",T().pc(PCS[k][0],q.lock?2:q.x!=null?1:0));b.setAttribute("aria-pressed",k===sel)});
   if(!drag?.on)ghost.style.display="none";
   [...$("goal").children].forEach((e,i)=>e.classList.toggle("hid",m[g[i]]!=null));
-  $("undo").disabled=!G.undo.length||G.win;for(const i of["rot","hint"])$(i).disabled=G.win;
+  $("undo").disabled=!G.undo.length&&!back||G.win;$("home").hidden=!G.x;$("next").classList.toggle("main",!G.late);$("again").classList.toggle("main",!!G.late);for(const i of["rot","hint"])$(i).disabled=G.win;
   $("win").hidden=!G.win;$("tray").style.visibility=G.win?"hidden":"";
   $("again").lastChild.textContent=G.late?T().late:T().again;
   if(G.win)$("res").textContent=T().res(T().lv[G.lv],fmt(G.t),G.hints);
@@ -305,7 +316,7 @@ function toggle(k){const q=G.p[k];if(q.lock)return say("locked");sel=k;
   for(let i=0;i<54&&!s;i++)if(ok(i%9,Math.floor(i/9)))s=[i%9,Math.floor(i/9)];
   if(!s){draw();shake(k);return say("full")}
   push();[q.x,q.y]=s;beep("put");say("");after()}
-function undo(){if(G.win||drag||!G.undo.length)return;G.p=G.undo.pop();say("undone");after()}
+function undo(){if(G.win||drag)return;if(!G.undo.length){if(back)load(...back);return}G.p=G.undo.pop();say("undone");after()}
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.code==="KeyZ"){e.preventDefault();undo()}});
 function hint(){
   if(G.win||drag)return;const g=goalOf(G.date);
@@ -328,13 +339,14 @@ const clock=()=>$("time").textContent=fmt(G.t);
 function side(){
   $("lv").innerHTML=LV.map((c,i)=>`<button class="b" id="lv${i}" aria-pressed="${i===G.lv}"><svg class="i" aria-hidden="true"><use href="#i-lv${i}"/></svg><span>${T().lv[i]}<small>${T().pre(c)}</small></span></button>`).join("");
   const t=new Date(),n=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),on=[];for(let d=1;d<=n;d++)on.push(!!store.done[iso(new Date(t.getFullYear(),t.getMonth(),d))]);
-  $("rec").innerHTML=`${T().rec(t.getMonth(),on.filter(Boolean).length)}<span aria-hidden="true">${on.map(v=>`<i${v?' class="on"':""}></i>`).join("")}</span>`;
+  $("rec").innerHTML=`${T().rec(t.getMonth(),on.filter(Boolean).length,Object.keys(store.more).length)}<span aria-hidden="true">${on.map(v=>`<i${v?' class="on"':""}></i>`).join("")}</span>`;
   $("snd").setAttribute("aria-pressed",store.sound);$("snd").lastChild.textContent=store.sound?T().on:T().off;$("snd").querySelector("use").setAttribute("href",store.sound?"#i-on":"#i-off")}
-$("lv").onclick=e=>{const b=e.target.closest("button");if(b){load(today(),+b.id.slice(2));$("play").scrollIntoView({block:"nearest"})}};
+$("lv").onclick=e=>{const b=e.target.closest("button");if(b){load(G.x?G.date:today(),+b.id.slice(2),false,G.x);$("play").scrollIntoView({block:"nearest"})}};
 $("snd").onclick=()=>{store.sound=!store.sound;save();side();beep("put")};
 $("rot").onclick=()=>rotate(sel);$("undo").onclick=undo;$("hint").onclick=hint;
-$("reset").onclick=()=>{if(G.win)return load(today(),G.lv,true);if(!G.p.some(q=>q.x!=null&&!q.lock))return say("none");push();G.p.forEach(q=>{if(!q.lock)q.x=q.y=null});sel=-1;say("cleared");after()};
-$("again").onclick=()=>load(today(),G.lv,true);
+$("reset").onclick=()=>{if(G.win)return again();if(!G.p.some(q=>q.x!=null&&!q.lock))return say("none");push();G.p.forEach(q=>{if(!q.lock)q.x=q.y=null});sel=-1;say("cleared");after()};
+const again=()=>load(G.x?G.date:today(),G.lv,true,G.x);
+$("again").onclick=again;$("more").onclick=$("next").onclick=more;$("home").onclick=()=>load(today(),G.lv);
 // 설명 그림: 조각 모양은 게임과 같은 outline()으로 그린다
 const PIC=(()=>{
   const pc=(a,c,x,y,k=1,op=1)=>`<g transform="translate(${x} ${y}) scale(${k})" opacity="${op}"><path d="${outline(a,.04,.16)}" fill="${c}"/><path d="${outline(a,.14,.1)}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".07"/></g>`;
@@ -357,8 +369,8 @@ $("lang").onclick=()=>{store.lang=T()===TX.ko?"en":"ko";save();words()};
 $("board").innerHTML=CELLS.map(c=>c==="#"?'<div class="x"></div>':c[0]==="m"?'<div class="m"></div>':c[0]==="w"?`<div class="w ${c==="w0"?"sun":c==="w6"?"sat":""}"></div>`:`<div>${c==="_"?"":c}</div>`).join("");
 $("tray").innerHTML=PCS.map((p,i)=>`<button id="s${i}"></button>`).join("");
 $("tray").addEventListener("click",e=>{if(e.detail===0){const k=[...$("tray").children].indexOf(e.target.closest("button"));if(k>=0)sel===k?rotate(k):choose(k)}});
-let last=performance.now();setInterval(()=>{const n=performance.now(),d=(n-last)/1000;last=n;if(G&&!drag&&!document.hidden&&G.date!==today()&&(G.win?!G.late:!G.undo.length)){load(today(),G.lv);say("newday");return}if(!G||G.win||document.hidden||d>5||!G.undo.length)return;G.t+=d;clock();if(Math.floor(G.t)%5===0)save()},1000);
-const start=d=>{words();measure();const s=d&&d.date===today()?d:null;if(s)store.games[s.date+"/"+s.lv]=s;load(today(),s?s.lv:store.lv??1);
+let last=performance.now();setInterval(()=>{const n=performance.now(),d=(n-last)/1000;last=n;if(G&&!drag&&!document.hidden&&(G.x?G.day:G.date)!==today()&&(G.win?!G.late:!G.undo.length)){load(today(),G.lv);say("newday");return}if(!G||G.win||document.hidden||d>5||!G.undo.length)return;G.t+=d;clock();if(Math.floor(G.t)%5===0)save()},1000);
+const start=d=>{words();measure();const s=d&&d.p&&(d.x?d.day:d.date)===today()?d:null;if(s)store.games[key(s.date,s.lv,s.x)]=s;const a=s?(s.x?s:null):store.at,lv=s?s.lv:store.lv??1;a&&a.day===today()&&store.games[key(a.date,lv,1)]?load(a.date,lv,false,1):load(today(),lv);
   const ro=new ResizeObserver(()=>{measure();draw(true)});ro.observe($("stage"));document.fonts?.ready.then(()=>{measure();draw(true)})};
 /* ---------- 앱 설치·오프라인 ---------- */
 let ask=null;const app=matchMedia("(display-mode:standalone)").matches||navigator.standalone===true;
