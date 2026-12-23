@@ -1,10 +1,10 @@
 // 그리기: 캔버스 2D로 원근 투영한 정원과 고슴도치 조각
-const CAM=18, PITCH=[65,86].map(a=>a*Math.PI/180);     // 시점: 쿼터뷰, 탑뷰
+const CAM=18, PITCH=[86,65].map(a=>a*Math.PI/180);     // 시점: 탑뷰, 쿼터뷰
 const mul=(v,k)=>[v[0]*k,v[1]*k,v[2]*k], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], unit=v=>mul(v,1/Math.hypot(...v));
 const random=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
-function makeView(w,h,pts,phi=PITCH[0],yaw=0){ // pts: 화면에 꼭 들어와야 하는 점들, phi: 내려다보는 각도, yaw: 보드를 시계 방향으로 돌린 각도
+function makeView(w,h,pts,phi=PITCH[1],yaw=0){ // pts: 화면에 꼭 들어와야 하는 점들, phi: 내려다보는 각도, yaw: 보드를 시계 방향으로 돌린 각도
   const SN=Math.sin(phi),CS=Math.cos(phi),c=Math.cos(yaw),s=Math.sin(yaw);
   const raw=(x,y,z,up=0)=>{const a=x-3,b=y-2.2,X=a*c-b*s,Y=a*s+b*c,f=CAM/(CAM-(Y*CS+z*SN));return [X*f,(Y*SN-z*CS-up)*f,f]};   // up: 화면에서 위로 솟은 높이
   const q=pts.map(p=>raw(...p)),X=q.map(p=>p[0]),Y=q.map(p=>p[1]);
