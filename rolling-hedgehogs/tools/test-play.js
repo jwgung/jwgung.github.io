@@ -61,22 +61,17 @@ if(require.main===module)(async()=>{await loadArt();
  r=boot();r.run(40);{const m={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};const sw=d=>{r.ptr('pointerdown',180,250);r.ptr('pointermove',180+m[d][0]*30,250+m[d][1]*30);r.ptr('pointermove',180+m[d][0]*70,250+m[d][1]*70);r.ptr('pointerup',180+m[d][0]*70,250+m[d][1]*70)};r.key(K[s[0]]);r.run(60);sw(s[1]);r.run(700);ok('swipe during roll',r.S().m[0]===s.slice(0,2));sw(s[2]);r.run(700);ok('swipe win',!r.$('win').hidden)}
  r=boot({store:{at:{i:HD}}});r.run(40);r.key('ArrowDown');r.run(60);r.key('ArrowUp');r.run(900);ok('key during bump',r.S().m[HD]==='U');
  r=boot({lang:'en-US'});r.run(50);ok('english',r.$('title').textContent==='Rolling Hedgehogs'&&!/[가-힣]/.test(r.W.document.querySelector('main').textContent.replace('한국어','')));r.$('lang').click();ok('to korean',r.$('title').textContent==='데굴데굴 고슴도치');r.$('snd').click();ok('sound off',r.S().snd===0);
- // 시점 변경: 저장, 복원, 바뀐 시점에서 화살표 누르기, 굴리는 중 전환
- r=boot();r.run(50);for(const [i,n] of [[1,'탑뷰'],[2,'쿼터뷰'],[0,'기본']]){r.$('view').click();r.run(600);r.shot('view'+i);ok('view '+n,r.S().v===i&&r.$('view').textContent===n)}
- for(const v of [1,2]){r=boot();r.run(50);for(let i=0;i<v;i++)r.$('view').click();r.run(600);const w=r.W.localStorage.getItem('rolling-hedgehogs-3');r=boot({store:{'rolling-hedgehogs-3':w}});r.run(50);ok('view kept',r.S().v===v);
-  const b=T.pieceBox(T.makeView(r.w,r.h,T.FULL,T.PITCH[v]),T.flat(T.PUZZLES[0].cells).map(c=>({c}))),x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,p={U:[x,b[1]-12],D:[x,b[3]+12],L:[b[0]-12,y],R:[b[2]+12,y]}[s[0]];r.ptr('pointerdown',...p);r.ptr('pointerup',...p);r.run(300);ok('tap in view '+v,r.S().m[0]===s[0]);
-  r.key(K[s[1]]);r.run(60);r.$('view').click();r.run(900);ok('view during roll',r.S().m[0]===s.slice(0,2)&&r.S().v===(v+1)%3&&!r.errs.length)}
- r=boot({store:{'rolling-hedgehogs-3':'{"v":9}'}});r.run(50);ok('bad view',r.$('view').textContent==='기본');
- // 좌우 회전: 네 방향 모두에서 방향키, 화살표, 밀기가 화면 방향을 따른다
- const RG='URDL',scr=(d,y)=>RG[(RG.indexOf(d)+y)%4],XY={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
- for(let y=0;y<4;y++)for(const v of [0,1,2]){const Q=T.PUZZLES[20+y*7+v],a=T.solve(T.flat(Q.cells),Q.bad);r=boot({store:{'rolling-hedgehogs-3':JSON.stringify({i:Q.id,v,m:{},s:{}})}});r.run(50);
-  for(let i=0;i<y;i++){r.$('right').click();r.run(i?500:150)}r.run(500);ok('yaw '+y,(r.S().y||0)===y);if(!v)r.shot('yaw'+y);
-  r.key(K[scr(a[0],y)]);r.run(300);ok('key y'+y+v,r.S().m[r.S().i]===a[0]);
-  let q=T.roll(T.flat(Q.cells),a[0]);const b=T.pieceBox(T.makeView(r.w,r.h,T.full(y*Math.PI/2),T.PITCH[v],y*Math.PI/2),q.map(c=>({c}))),x=(b[0]+b[2])/2,z=(b[1]+b[3])/2,p={U:[x,b[1]-12],D:[x,b[3]+12],L:[b[0]-12,z],R:[b[2]+12,z]}[scr(a[1],y)];r.ptr('pointerdown',...p);r.ptr('pointerup',...p);r.run(300);ok('arrow y'+y+v,r.S().m[r.S().i]===a.slice(0,2));
-  const d=XY[scr(a[2],y)];r.ptr('pointerdown',180,200);r.ptr('pointermove',180+d[0]*40,200+d[1]*40);r.ptr('pointermove',180+d[0]*80,200+d[1]*80);r.ptr('pointerup',180+d[0]*80,200+d[1]*80);r.run(400);ok('push y'+y+v,r.S().m[r.S().i]===a.slice(0,3));
-  for(const d of a.slice(3)){r.key(K[scr(d,y)]);r.run(290,290)}ok('win y'+y+v,!r.$('win').hidden&&!r.errs.length);if(v===2){r.run(1500);r.shot('won'+y)}}
- r=boot();r.run(50);r.$('left').click();r.run(200);r.shot('turning');r.$('left').click();r.run(600);{const w=r.W.localStorage.getItem('rolling-hedgehogs-3');ok('left twice',r.S().y===2);r=boot({store:{'rolling-hedgehogs-3':w}});r.run(50);ok('yaw kept',r.S().y===2);r.$('left').click();r.run(600);r.$('left').click();r.run(600);r.$('left').click();r.run(600);ok('left wraps',r.S().y===3&&!r.errs.length)}
- r=boot({store:{'rolling-hedgehogs-3':'{"y":7}'}});r.run(50);r.$('right').click();r.run(500);ok('bad yaw',r.S().y===1);
+ // 시점: 두 버튼, 저장, 복원, 바뀐 시점에서 조작, 굴리는 중 전환, 예전 저장값
+ r=boot();r.run(50);const VB=['quarter','topview'],on=v=>VB.every((k,i)=>r.$(k).getAttribute('aria-pressed')===String(i===v));ok('two views',on(0)&&r.$('cam').children.length===2&&r.$('quarter').textContent==='쿼터뷰'&&r.$('topview').textContent==='탑뷰');
+ for(const v of [1,0]){r.$(VB[v]).click();r.run(600);r.shot('view'+v);ok('view '+v,r.S().v===v&&on(v))}
+ for(const v of [0,1])for(let n=0;n<4;n++){const Q=T.PUZZLES[20+n*7+v],a=T.solve(T.flat(Q.cells),Q.bad);r=boot();r.run(50);r.$(VB[v]).click();r.run(600);const w=JSON.parse(r.W.localStorage.getItem('rolling-hedgehogs-3')||'{}');r=boot({store:{'rolling-hedgehogs-3':JSON.stringify({...w,i:Q.id,v,m:{},s:{}})}});r.run(50);ok('view kept',r.S().v===v&&on(v));
+  r.key(K[a[0]]);r.run(300);ok('key '+v+n,r.S().m[r.S().i]===a[0]);
+  let q=T.roll(T.flat(Q.cells),a[0]);const b=T.pieceBox(T.makeView(r.w,r.h,T.FULL,T.PITCH[v]),q.map(c=>({c}))),x=(b[0]+b[2])/2,z=(b[1]+b[3])/2,p={U:[x,b[1]-12],D:[x,b[3]+12],L:[b[0]-12,z],R:[b[2]+12,z]}[a[1]];r.ptr('pointerdown',...p);r.ptr('pointerup',...p);r.run(300);ok('arrow '+v+n,r.S().m[r.S().i]===a.slice(0,2));
+  const d={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[a[2]];r.ptr('pointerdown',180,200);r.ptr('pointermove',180+d[0]*40,200+d[1]*40);r.ptr('pointermove',180+d[0]*80,200+d[1]*80);r.ptr('pointerup',180+d[0]*80,200+d[1]*80);r.run(400);ok('push '+v+n,r.S().m[r.S().i]===a.slice(0,3));
+  r.key(K[a[3]]);r.run(60);r.$(VB[1-v]).click();r.run(900);ok('view during roll',r.S().m[r.S().i]===a.slice(0,4)&&r.S().v===1-v);
+  for(const d of a.slice(4)){r.key(K[d]);r.run(290,290)}ok('win '+v+n,!r.$('win').hidden&&!r.errs.length);r.run(1500);r.shot('won'+v)}
+ for(const o of ['{"v":2,"y":3}','{"v":9}']){r=boot({store:{'rolling-hedgehogs-3':o}});r.run(50);ok('old view save',on(0)&&r.S().v===0&&!('y' in JSON.parse(r.W.localStorage.getItem('rolling-hedgehogs-3')))&&!r.errs.length)}
+ r=boot({lang:'en-US'});r.run(50);ok('english views',r.$('quarter').textContent==='Angled'&&r.$('topview').textContent==='Top');
  // 빠른 연속 입력
  r=boot();r.run(50);for(const d of s){r.key(K[d])}r.run(1500);ok('queued keys',!r.$('win').hidden||s.length>3);ok('no errors',!g.errs.length&&!r.errs.length);
  console.log('pass',pass,'fail',fail);

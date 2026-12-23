@@ -1,5 +1,5 @@
 // 그리기: 캔버스 2D로 원근 투영한 정원과 고슴도치 조각
-const CAM=18, PITCH=[65,86,47].map(a=>a*Math.PI/180);     // 시점: 비스듬히, 위에서, 낮게
+const CAM=18, PITCH=[65,86].map(a=>a*Math.PI/180);     // 시점: 쿼터뷰, 탑뷰
 const mul=(v,k)=>[v[0]*k,v[1]*k,v[2]*k], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], unit=v=>mul(v,1/Math.hypot(...v));
 const random=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
