@@ -83,7 +83,7 @@ function hog(g,v,b,i,rot,nod,mood,low=0){
   let n=FACE[mood]||0;const side=Math.abs(q[0])>Math.abs(q[1]),m=side?q[0]:q[1],l=Math.min(4,Math.round(Math.asin(Math.min(1,Math.abs(m)))/.19));
   if(l&&mood!=='bump')n=(side?(m>0?4:8):(m>0?12:16))+l-1;n+=i%3*20;
   if(!art.hogs){dot2(g,X,Y,R,'#9b6a4c');dot2(g,X,Y+R*.12,R*.7,'#f8e2bd');return}
-  const d=2.79*R,k=low<1?low*.42:.42+.14*Math.min(1,low-1),put=m=>g.drawImage(m,n%10*192,Math.floor(n/10)*192,192,192,X-d/2,Y-d/2,d,d);
+  const d=2.22*R,k=low<1?low*.42:.42+.14*Math.min(1,low-1),put=m=>g.drawImage(m,n%10*192,Math.floor(n/10)*192,192,192,X-d/2,Y-d/2,d,d);
   put(art.hogs);if(k>.01){g.globalAlpha=k;put(art.dim);g.globalAlpha=1}
 }
 // 울타리 밖에서 기다리는 엄마 고슴도치. wave: 손 흔드는 각도(-.3~.3), mood: happy·blink·그 외
