@@ -71,6 +71,8 @@ if(require.main===module)(async()=>{await loadArt();
   r.key(K[a[3]]);r.run(60);r.$(VB[1-v]).click();r.run(900);ok('view during roll',r.S().m[r.S().i]===a.slice(0,4)&&r.S().v===1-v);
   for(const d of a.slice(4)){r.key(K[d]);r.run(290,290)}ok('win '+v+n,!r.$('win').hidden&&!r.errs.length);r.run(1500);r.shot('won'+v)}
  for(const o of ['{"v":2,"y":3}','{"v":9}']){r=boot({store:{'rolling-hedgehogs-3':o}});r.run(50);ok('old view save',on(0)&&r.S().v===0&&!('y' in JSON.parse(r.W.localStorage.getItem('rolling-hedgehogs-3')))&&!r.errs.length)}
+ // 앱 설치 버튼: 브라우저가 설치를 허용할 때만 보이고, 누르면 설치 창을 한 번 연다
+ r=boot();r.run(50);ok('install hidden',r.$('inst').hidden&&r.$('ios').hidden);{let n=0;const e=new r.W.Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>n++;e.userChoice=Promise.resolve();r.W.dispatchEvent(e);ok('install shown',e.defaultPrevented&&!r.$('inst').hidden&&r.$('inst').textContent==='앱 설치');r.$('inst').click();r.$('inst').click();ok('install once',n===1&&r.$('inst').hidden&&!r.errs.length)}
  r=boot({lang:'en-US'});r.run(50);ok('english views',r.$('quarter').textContent==='Angled'&&r.$('topview').textContent==='Top');
  // 빠른 연속 입력
  r=boot();r.run(50);for(const d of s){r.key(K[d])}r.run(1500);ok('queued keys',!r.$('win').hidden||s.length>3);ok('no errors',!g.errs.length&&!r.errs.length);

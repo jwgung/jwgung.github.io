@@ -3,13 +3,13 @@
 const $=id=>document.getElementById(id);
 const START=SIZES.map((_,l)=>SIZES.slice(0,l).reduce((a,b)=>a+b,0)), levelOf=i=>START.filter(a=>a<=i).length-1;
 const TX={
- ko:{title:'데굴데굴 고슴도치',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',on:'소리 켜짐',off:'소리 꺼짐',view:'시점',views:['쿼터뷰','탑뷰'],
+ ko:{title:'데굴데굴 고슴도치',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',on:'소리 켜짐',off:'소리 꺼짐',view:'시점',views:['쿼터뷰','탑뷰'],
   name:(l,n)=>`${l}단계 ${n}번`,level:l=>`${l}단계`,solved:'푼 문제',
   tip:['고슴도치를 밀어서 굴리세요. 낮은 울타리 밖에서 엄마가 기다립니다.','오소리가 있는 칸에는 놓을 수 없습니다.','오소리를 다리 사이에 두고 지나갈 수 있습니다.'],
   play:'밀거나 화살표를 눌러 굴리세요.',badger:'오소리가 있는 칸이라 굴릴 수 없습니다.',wall:'높은 울타리에 막혀 굴릴 수 없습니다.',hinted:'노란 화살표 방향으로 굴리세요.',
   win:'탈출 성공',done:n=>`푼 문제 ${n} / ${PUZZLES.length}`,
   board:'게임 보드. 방향키로 고슴도치를 굴립니다.',how:[['목표','낮은 울타리를 넘어 엄마에게 갑니다.'],['굴리기','민 방향으로 한 번 넘어갑니다. 어두운 고슴도치가 아래층입니다.'],['오소리','칸이 겹치면 안 됩니다. 다리 사이는 됩니다.']]},
- en:{title:'Rolling Hedgehogs',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',on:'Sound on',off:'Sound off',view:'View',views:['Angled','Top'],
+ en:{title:'Rolling Hedgehogs',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',on:'Sound on',off:'Sound off',view:'View',views:['Angled','Top'],
   name:(l,n)=>`Level ${l}, puzzle ${n}`,level:l=>`Level ${l}`,solved:'Solved',
   tip:['Push the hedgehogs to roll them. Mom is waiting past the low hedge.','You can’t land on a badger.','You can pass with a badger between the legs.'],
   play:'Push, or tap an arrow, to roll.',badger:'A badger is on that spot.',wall:'The high hedge is in the way.',hinted:'Roll in the direction of the yellow arrow.',
@@ -140,10 +140,17 @@ function words(){const x=t();$('count').innerHTML=icon('ok')+`<span>${x.solved}<
   $('snd').innerHTML=icon(S.snd?'on':'off');$('snd').setAttribute('aria-label',S.snd?x.on:x.off);$('snd').title=S.snd?x.on:x.off;$('snd').setAttribute('aria-pressed',!!S.snd);
   $('cam').setAttribute('aria-label',x.view);VIEWS.forEach((k,v)=>{$(k).innerHTML=icon(k)+`<span>${x.views[v]}</span>`;$(k).setAttribute('aria-pressed',S.v===v)})
   $('lang').innerHTML=icon('globe')+`<span>${x.lang}</span>`;for(const id of ['prev','next'])$(id).setAttribute('aria-label',x[id]);
-  $('go').innerHTML=`<span>${x.next}</span>`+icon('next');$('again').innerHTML=icon('reset')+`<span>${x.again}</span>`;$('lt').textContent=x.list;$('shut').setAttribute('aria-label',x.close);
+  $('go').innerHTML=`<span>${x.next}</span>`+icon('next');$('again').innerHTML=icon('reset')+`<span>${x.again}</span>`;$('lt').textContent=x.list;$('inst').innerHTML=icon('inst')+`<span>${x.inst}</span>`;$('ios').textContent=x.ios;$('shut').setAttribute('aria-label',x.close);
   $('name').textContent=x.name(levelOf(S.i)+1,S.i-START[levelOf(S.i)]+1);say(tipKey);info();how();if($('list').open)list();
   if(!$('win').hidden){$('wt').textContent=x.win;$('wr').textContent=x.done(solved())}
 }
 load(S.i,true);words();resize();
 const ro=new ResizeObserver(resize);ro.observe(cv);art.ready=()=>{paint();how()};if(art.hogs)art.ready();
+// 앱 설치와 오프라인 실행. 다른 페이지 안에 들어간 화면에서는 켜지 않는다
+const alone=window===top,app=navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode:standalone)').matches);let ask=null;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{ask=null;$('inst').hidden=true});
+if(ios&&!app&&alone)$('inst').hidden=false;
+$('inst').onclick=async()=>{if(ask){const a=ask;ask=null;$('inst').hidden=true;a.prompt();await a.userChoice.catch(()=>0)}else if(ios)$('ios').hidden=!$('ios').hidden};
+if('serviceWorker' in navigator&&alone)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
