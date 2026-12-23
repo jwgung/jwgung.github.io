@@ -65,67 +65,32 @@ function exitHedge(g,v){const h=tall(-v.c,.38),L=[()=>hedge(g,v,-.6,2.42,-1.45,-
   if(Math.abs(v.s)<.01){L[0]();L[2]();L[1]()}else(v.s>0?L:L.reverse()).forEach(f=>f())}   // 옆에서 볼 때는 먼 쪽부터
 const LAYERS={back:(g,v)=>{garden(g,v);walls(g,v,false)},exit:exitHedge,near:(g,v)=>walls(g,v,true)};
 
-const SPINES=Array.from({length:46},(_,i)=>{const z=1-(2*i+1)/46,r=Math.sqrt(1-z*z),a=i*2.39996;return [r*Math.cos(a),r*Math.sin(a),z]});
-const COAT=[['#6b4a3c','#8f6753','#b88d72','#dfbb97'],['#7d5136','#a8734e','#cc9b6f','#edca9c'],['#69524a','#8f7564','#b59c86','#dcc7ab']];   // 가시: 그늘, 바탕, 빛, 끝
 const seen=(d,v)=>{const x=d[0]*v.c-d[1]*v.s,y=d[0]*v.s+d[1]*v.c;return [x,y*v.sn-d[2]*v.cs,y*v.cs+d[2]*v.sn]};   // 화면 오른쪽, 화면 아래, 카메라 쪽
 const dot2=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-const arc=(g,x,y,rx,ry,a,b,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.ellipse(x,y,rx,ry,0,a,b);g.stroke()};
 function heart(g,x,y,s,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y+s*.9);g.bezierCurveTo(x-s*1.5,y-s*.1,x-s*.75,y-s*1.05,x,y-s*.3);g.bezierCurveTo(x+s*.75,y-s*1.05,x+s*1.5,y-s*.1,x,y+s*.9);g.fill()}
 
-function quill(g,x0,y0,x1,y1,w,T){              // 끝이 둥근 가시 하나
-  const line=(a,b,c,d,lw,col)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},dx=x1-x0,dy=y1-y0;
-  line(x0,y0,x1,y1,w*1.16,T[0]);line(x0,y0,x1,y1,w,T[1]);line(x0+dx*.8,y0+dy*.8,x1,y1,w*.86,T[2]);line(x0+dx*.3-w*.16,y0+dy*.3-w*.18,x1-w*.16,y1-w*.18,w*.3,T[3]+'b0')}
-const blob=(g,x,y,rx,ry,t,c0,c1)=>{const m=Math.max(rx,ry),G=g.createRadialGradient(x-rx*.35,y-ry*.45,m*.05,x,y,m*1.1);G.addColorStop(0,c0);G.addColorStop(1,c1);g.fillStyle=G;g.beginPath();g.ellipse(x,y,rx,ry,t,0,7);g.fill()};
-const glow=(g,x,y,r,c)=>{const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,c+'d0');G.addColorStop(.5,c+'90');G.addColorStop(1,c+'00');dot2(g,x,y,r,G)};
-// 말랑한 인형 느낌의 고슴도치. o: fx,fy 얼굴이 기운 정도, w 얼굴 눌림, turn 가시 회전, tone, mood, arm(손 흔드는 각도, 엄마만)
-function critter(g,X,Y,R,o){
-  const T=COAT[o.tone%3],ink='#2c2526',px=x=>X+x*R,py=y=>Y+y*R;g.lineCap='round';
-  for(const [n,r0,r1,w,off] of [[19,.6,1.0,.21,0],[17,.5,.86,.2,.5]])for(let k=0;k<n;k++){const a=o.turn+(k+off)/n*6.28319,C=Math.cos(a),D=Math.sin(a),l=r1-(D>0?D*.1:0)+((k*5)%3)*.025;quill(g,px(C*r0),py(D*r0),px(C*l),py(D*l),w*R,T)}
-  const bx=o.fx*.35,by=.09+o.fy*.35,fx=X+o.fx*R,fy=Y+o.fy*R;
-  if(!o.show){for(let k=0;k<13;k++){const a=o.turn+k*2.4,r=.13*Math.sqrt(k)*1.35;quill(g,px(Math.cos(a)*r*.6),py(Math.sin(a)*r*.6),px(Math.cos(a)*(r+.2)),py(Math.sin(a)*(r+.2)),.2*R,T)}return}
-  for(const s of [-1,1])blob(g,px(bx+s*.27),py(by+.79),.17*R,.1*R,0,T[2],T[0]);                                   // 발
-  const G=g.createRadialGradient(px(bx-.22),py(by-.3),R*.08,px(bx),py(by),R*.86);G.addColorStop(0,'#fff3d9');G.addColorStop(.6,'#f8e2bd');G.addColorStop(1,'#deb688');
-  g.fillStyle=G;g.beginPath();g.moveTo(px(bx),py(by-.68));g.bezierCurveTo(px(bx+.5),py(by-.68),px(bx+.72),py(by-.2),px(bx+.73),py(by+.22));g.bezierCurveTo(px(bx+.73),py(by+.66),px(bx+.42),py(by+.8),px(bx),py(by+.8));g.bezierCurveTo(px(bx-.42),py(by+.8),px(bx-.73),py(by+.66),px(bx-.73),py(by+.22));g.bezierCurveTo(px(bx-.72),py(by-.2),px(bx-.5),py(by-.68),px(bx),py(by-.68));g.fill();
-  g.save();g.translate(fx,fy);g.scale(1,o.w);g.translate(-fx,-fy);const E=(x,y)=>[fx+x*R,fy+y*R];
-  for(const [x0,y0,x1,y1] of [[-.5,-1.02,-.36,-.62],[.5,-1.0,.36,-.6],[-.25,-1.12,-.2,-.66],[.28,-1.1,.21,-.67],[.02,-1.16,.01,-.68],     // 앞머리: 뒷줄과 앞줄
-    [-.66,-.72,-.45,-.36],[.65,-.74,.46,-.38],[-.42,-.86,-.29,-.42],[.4,-.88,.3,-.4],[-.16,-.92,-.13,-.34],[.17,-.93,.13,-.42]])quill(g,...E(x0,y0),...E(x1,y1),.2*R,T);
-  for(const s of [-1,1]){blob(g,...E(s*.63,-.33),.19*R,.19*R,0,'#f9c9ad','#dc9377');blob(g,...E(s*.615,-.31),.115*R,.12*R,0,'#d98a70','#efac92')}   // 귀
-  for(const s of [-1,1])glow(g,...E(s*.47,.2),.2*R,'#f39a80');
-  blob(g,...E(0,.14),.24*R,.17*R,0,'#fff6e2','#f8e3c0');
-  for(const s of [-1,1]){const [x,y]=E(s*.33,.02);
-    if(o.mood==='happy')arc(g,x,y+.04*R,.095*R,.1*R,Math.PI*1.08,Math.PI*1.92,R*.065,ink);else if(o.mood==='roll'||o.mood==='blink')arc(g,x,y-.01*R,.095*R,.06*R,.2,Math.PI-.2,R*.065,ink);
-    else{blob(g,x,y,.088*R,.096*R,0,'#57494a',ink);dot2(g,x-.028*R,y-.036*R,.026*R,'#ffffffe0')}}
-  {const [x,y]=E(0,.09);blob(g,x,y,.125*R,.088*R,0,'#6a5a5a',ink);g.fillStyle='#ffffff80';g.beginPath();g.ellipse(x-.035*R,y-.035*R,.035*R,.018*R,-.3,0,7);g.fill()}
-  {const [x,y]=E(0,.24);if(o.mood==='bump')blob(g,x,y+.03*R,.055*R,.065*R,0,'#c4604e','#a8453a');else if(o.mood==='happy'){g.fillStyle='#c05a49';g.beginPath();g.ellipse(x,y-.01*R,.09*R,.1*R,0,0,Math.PI);g.fill()}else arc(g,x,y-.03*R,.055*R,.04*R,.25,Math.PI-.25,R*.032,'#8a5a48')}
-  g.restore();
-  for(const s of [-1,1]){if(o.arm!=null&&s>0){g.save();g.translate(px(bx+.68),py(by+.2));g.rotate(.75+o.arm);const A=g.createLinearGradient(0,.05*R,0,-.5*R);A.addColorStop(0,'#f8d6b2');A.addColorStop(1,'#cf8f70');g.fillStyle=A;g.beginPath();g.ellipse(0,-.23*R,.13*R,.29*R,0,0,7);g.fill();g.restore();continue}
-    g.save();g.translate(px(bx+s*.44),py(by+.42));g.rotate(s*1.05);const A=g.createLinearGradient(0,-.2*R,0,.21*R);A.addColorStop(0,'#fadcb8');A.addColorStop(.45,'#f3bf9b');A.addColorStop(1,'#bd7d60');g.fillStyle=A;g.beginPath();g.ellipse(0,0,.11*R,.22*R,0,0,7);g.fill();g.restore()}
-}
-// 고슴도치 그림을 조금씩 다른 크기로 여러 번 쓰므로, 같은 모습은 한 번만 그려 두고 쓴다. 최근 것 32개만 남긴다
-const sprites=new Map();
-function sprite(o,px){                          // {lit: 그림, dim: 같은 모양의 어두운 판}
-  const key=[px,o.tone%3,o.mood,o.show,...[o.fx,o.fy,o.w,o.turn].map(x=>x.toFixed(2))].join('|');let e=sprites.get(key);if(e)return e;
-  if(sprites.size>=32){const k=sprites.keys().next().value;e=sprites.get(k);sprites.delete(k)}else e={lit:document.createElement('canvas'),dim:document.createElement('canvas')};
-  const n=Math.ceil(px*2.6);for(const c of [e.lit,e.dim])c.width=c.height=n;
-  const p=e.lit.getContext('2d');p.setTransform(1,0,0,1,n/2,n/2);critter(p,0,0,px,o);
-  const q=e.dim.getContext('2d');q.drawImage(e.lit,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#3a1610';q.fillRect(0,0,n,n);
-  e.n=n/px;sprites.set(key,e);return e;
-}
+// 고슴도치 그림: tools/hog3d의 3D 모델을 렌더링한 이미지. hogs.webp는 192px 칸 10×6(털색마다 20칸), mom.webp는 320px 칸 5×3
+// 털색 안의 순서: 0 보통, 1 눈 감음, 2 기쁨, 3 놀람, 4~7 오른쪽, 8~11 왼쪽, 12~15 아래, 16~19 위로 기울임(네 단계)
+const art={hogs:null,dim:null,mom:null,ready:null};
+if(typeof Image!=='undefined'){const q=((document.currentScript||{}).src||'').match(/\?.*$/)||'';
+  for(const k of ['hogs','mom']){const m=new Image();m.onload=()=>{art[k]=m;
+    if(k==='hogs'){const c=document.createElement('canvas');c.width=1920;c.height=1152;const g=c.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a1610';g.fillRect(0,0,1920,1152);art.dim=c}   // 아래층을 어둡게 할 때 덮는 판
+    art.ready&&art.ready()};m.src=k+'.webp'+q}}
+const FACE={roll:1,blink:1,happy:2,bump:3};
 function hog(g,v,b,i,rot,nod,mood,low=0){
-  const c=v.p(...b.c),R=c[2]*(.505-.02*Math.min(1,low)),X=c[0],Y=c[1],q=seen(nod([...v.at(0,0,0,v.cs),v.sn]),v),s=seen(rot(SPINES[20]),v);
+  const c=v.p(...b.c),R=c[2]*(.505-.02*Math.min(1,low)),X=c[0],Y=c[1],q=seen(nod([...v.at(0,0,0,v.cs),v.sn]),v);
   const H=g.createRadialGradient(X,Y+R*.14,R*.8,X,Y+R*.14,R*1.4);H.addColorStop(0,'#1a0d2280');H.addColorStop(1,'#1a0d2200');dot2(g,X,Y+R*.14,R*1.4,H);
-  const e=sprite({fx:q[0]*.6,fy:q[1]*.6,w:Math.max(.35,Math.min(1,.35+q[2]*.7)),show:q[2]>-.1,turn:Math.atan2(s[1],s[0]),tone:i,mood},Math.ceil(v.k*.6*(v.r||2))),k=low<1?low*.42:.42+.14*Math.min(1,low-1),d=e.n*R;
-  g.drawImage(e.lit,X-d/2,Y-d/2,d,d);if(k>.01){g.globalAlpha=k;g.drawImage(e.dim,X-d/2,Y-d/2,d,d);g.globalAlpha=1}
+  let n=FACE[mood]||0;const side=Math.abs(q[0])>Math.abs(q[1]),m=side?q[0]:q[1],l=Math.min(4,Math.round(Math.asin(Math.min(1,Math.abs(m)))/.19));
+  if(l&&mood!=='bump')n=(side?(m>0?4:8):(m>0?12:16))+l-1;n+=i%3*20;
+  if(!art.hogs){dot2(g,X,Y,R,'#9b6a4c');dot2(g,X,Y+R*.12,R*.7,'#f8e2bd');return}
+  const d=2.79*R,k=low<1?low*.42:.42+.14*Math.min(1,low-1),put=m=>g.drawImage(m,n%10*192,Math.floor(n/10)*192,192,192,X-d/2,Y-d/2,d,d);
+  put(art.hogs);if(k>.01){g.globalAlpha=k;put(art.dim);g.globalAlpha=1}
 }
-// 울타리 밖에서 기다리는 엄마 고슴도치. wave: 손 흔드는 각도, mood: happy·blink·그 외
+// 울타리 밖에서 기다리는 엄마 고슴도치. wave: 손 흔드는 각도(-.3~.3), mood: happy·blink·그 외
 function mother(g,v,wave,mood){
-  const M=mom(v.c),p=v.p(M[0],M[1],0),k=p[2]*1.08,R=k*.97,X=p[0],Y=p[1]-R*.9;
+  const M=mom(v.c),p=v.p(M[0],M[1],0),s=p[2]*.94,d=2.68*s,n=(FACE[mood]||0)*5+Math.max(0,Math.min(4,Math.round(wave/.15)+2));
   poly(g,v,ring(...v.at(M[0],M[1],.15,.08),0,.82),'#2a5a2f55');
-  critter(g,X,Y,R,{fx:0,fy:-.04,w:1,show:true,turn:.1,tone:0,mood,arm:wave});
-  const P=(x,y)=>[X+x*R,Y+y*R],G=g.createLinearGradient(0,Y+.3*R,0,Y+.62*R);G.addColorStop(0,'#ee6a4c');G.addColorStop(1,'#c43f28');g.fillStyle=G;                                   // 목도리
-  g.beginPath();g.moveTo(...P(-.66,.27));g.quadraticCurveTo(...P(0,.55),...P(.66,.27));g.quadraticCurveTo(...P(.74,.38),...P(.67,.45));g.quadraticCurveTo(...P(0,.74),...P(-.67,.45));g.quadraticCurveTo(...P(-.74,.38),...P(-.66,.27));g.fill();
-  g.lineCap='round';g.strokeStyle='#d24a30';g.lineWidth=.2*R;g.beginPath();g.moveTo(...P(-.3,.55));g.lineTo(...P(-.36,.82));g.stroke();blob(g,...P(-.29,.53),.13*R,.11*R,0,'#f27c5e','#c43f28');
-  for(let i=0;i<5;i++)blob(g,...P(.52+Math.cos(i*1.257)*.12,-.72+Math.sin(i*1.257)*.12),.09*R,.09*R,0,'#ffffff','#f1e4d6');blob(g,...P(.52,-.72),.08*R,.08*R,0,'#ffd766','#eda42c');       // 꽃
+  if(art.mom)g.drawImage(art.mom,n%5*320,Math.floor(n/5)*320,320,320,p[0]-d/2,p[1]-1.08*s-d/2,d,d);
 }
 function badger(g,v,x,y,up=0){                 // 굴에서 머리만 내민 오소리. up: 0 보통, 1 놀람
   poly(g,v,ring(...v.at(x,y,0,.03),0,.47),'#5b3a22');poly(g,v,ring(x,y,0,.4),'#2c1a10');
@@ -174,4 +139,4 @@ function drawScene(g,v,st,layers){
   if(st.hearts)for(let i=0;i<6;i++){const [a,,z]=[[.2,0,2.2],[1.7,0,2],[2.4,0,1.6],[4.75,0,1.9],[5.3,0,1.3],[1.95,0,2.6]][i],c=v.p(...v.at(2.6,-2.6,a-2.6,0),z),h=Math.max(0,Math.min(1,st.hearts*1.8-i*.14));if(h)heart(g,c[0],c[1]+(1-h)*c[2]*.7,c[2]*(.13+i%3*.035)*h,['#e8503a','#ff8f7d','#e8503a'][i%3])}
   if(st.arrows){const sp=arrowSpots(v,st.balls),s=v.k*.27;for(const d in st.arrows){const h=st.arrows[d]==='hint',[x,y]=sp[d];chevron(g,x,y,s*(h?1.35+.18*Math.sin(st.pulse||0):1),TURN[d]+v.yaw,h?'#ffd23f':'#fffaf0',h?'#5a2d10':'#3a2417b3')}}
 }
-if(typeof module!=='undefined')module.exports={PITCH,LAYERS,full,makeView,drawScene,FULL,arrowSpots,pieceBox};
+if(typeof module!=='undefined')module.exports={art,PITCH,LAYERS,full,makeView,drawScene,FULL,arrowSpots,pieceBox};

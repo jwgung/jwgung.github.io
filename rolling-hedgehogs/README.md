@@ -12,6 +12,8 @@
 | `engine.js` | 규칙과 최단 풀이 탐색 |
 | `puzzles.js` | 문제 380개 |
 | `draw.js` | 캔버스 그리기 |
+| `hogs.webp`, `mom.webp` | 고슴도치 그림(3D 모델 렌더링) |
 | `game.js` | 진행, 입력, 저장, 소리 |
 | `tools/gen.js`, `easy.js`, `pick.js` | 문제 생성과 선별 |
+| `tools/hog3d/` | 고슴도치 3D 모델과 렌더러(C), 이미지 묶기 |
 | `tools/test-play.js` | 모의 플레이 검사 (npm `jsdom`, `@napi-rs/canvas` 필요) |

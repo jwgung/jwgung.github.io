@@ -1,4 +1,9 @@
-const fs=require('fs'),{JSDOM}=require('jsdom'),{createCanvas}=require('@napi-rs/canvas');const D=__dirname+"/../";
+const fs=require('fs'),{JSDOM}=require('jsdom'),{createCanvas}=require('@napi-rs/canvas');const D=__dirname+"/../";let Img;
+// 테스트용 Image: 실제 webp를 미리 읽어 두고 src를 지정하면 바로 onload를 부른다
+const {loadImage}=require('@napi-rs/canvas');
+const art=async D=>{const I={};for(const k of ['hogs','mom']){const m=await loadImage(D+k+'.webp'),c=createCanvas(m.width,m.height);c.getContext('2d').drawImage(m,0,0);I[k]=c}
+  return function(){return {onload:null,set src(v){this._c=I[v.match(/(\w+)\.webp/)[1]];this.onload()}}}};
+
 function boot({w=374,h=400,store={},lang='ko-KR'}={}){
   const errs=[];const html=fs.readFileSync(D+'index.html','utf8').replace(/<script src[^]*?<\/script>/g,'').replace(/<link[^>]*>/g,'');
   const dom=new JSDOM(html,{url:'https://example.test/',runScripts:'outside-only',pretendToBeVisual:false});const W=dom.window;
@@ -11,15 +16,15 @@ function boot({w=374,h=400,store={},lang='ko-KR'}={}){
   // 크기를 먼저 정한 캔버스에 문맥을 붙이기 위해 width 변경 시 새 캔버스를 만든다
   W.addEventListener('error',e=>errs.push(e.message));
   const src=['engine','puzzles','draw','game'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n;\n').replace("const cv=$('cv'),g=cv.getContext('2d');","const cv=$('cv');let g=new Proxy({},{get:(_,k)=>{const c=cv.getContext('2d'),v=c[k];return typeof v==='function'?v.bind(c):v},set:(_,k,v)=>{cv.getContext('2d')[k]=v;return true}});");
-  W.setInterval=()=>0;W.eval(src+';window.T={PUZZLES,solve,flat,roll,makeView,FULL,pieceBox,blocked,OLD300,OLD60,SIZES,PITCH,full}');
+  W.setInterval=()=>0;W.Image=Img;W.eval(src+';window.T={PUZZLES,solve,flat,roll,makeView,FULL,pieceBox,blocked,OLD300,OLD60,SIZES,PITCH,full}');
   const run=(ms,dt=30)=>{const end=now+ms;while(now<end){now+=dt;const q=raf;raf=[];q.forEach(f=>f(now))}};
   const $=i=>W.document.getElementById(i);
   return {W,$,run,errs,key:(k,o={})=>W.document.dispatchEvent(new W.KeyboardEvent('keydown',{key:k,bubbles:true,...o})),
     ptr:(t,x,y,b=0)=>{const e=new W.MouseEvent(t,{clientX:x,clientY:y,button:b,bubbles:true});Object.defineProperty(e,'pointerId',{value:1});$('cv').dispatchEvent(e)},
     S:()=>{const o=JSON.parse(W.localStorage.getItem('rolling-hedgehogs-3')),n=k=>W.T.PUZZLES.findIndex(p=>p.id===k),f=m=>new Proxy(Object.fromEntries(Object.entries(m).map(([k,v])=>[n(k),v])),{get:(t,k)=>t[k]??''});return {...o,i:n(o.i),m:f(o.m),s:f(o.s)}},shot:n=>fs.writeFileSync(n+'.png',$('cv')._c.toBuffer('image/png')),w,h};
 }
-module.exports={boot};
-if(require.main===module)(()=>{
+const loadArt=async()=>{Img=await art(D)};module.exports={boot,load:loadArt};
+if(require.main===module)(async()=>{await loadArt();
  let pass=0,fail=0;const ok=(n,c)=>{c?pass++:(fail++,console.log('FAIL',n))};const K={U:'ArrowUp',D:'ArrowDown',L:'ArrowLeft',R:'ArrowRight'};
  let g=boot();g.run(100);g.shot('p1');ok('first tip',/밀어서/.test(g.$('tip').textContent));ok('undo disabled',g.$('undo').disabled);
  // 전체 문제를 방향키로 끝까지 푼다. 인자로 나눠 병렬 실행: node play.js 시작 끝

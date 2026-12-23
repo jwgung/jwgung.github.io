@@ -146,5 +146,5 @@ function words(){const x=t();$('count').innerHTML=icon('ok')+`<span>${x.solved}<
   if(!$('win').hidden){$('wt').textContent=x.win;$('wr').textContent=x.done(solved())}
 }
 load(S.i,true);words();resize();
-const ro=new ResizeObserver(resize);ro.observe(cv);
+const ro=new ResizeObserver(resize);ro.observe(cv);art.ready=()=>{paint();how()};if(art.hogs)art.ready();
 }
