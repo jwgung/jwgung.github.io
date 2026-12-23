@@ -1,6 +1,6 @@
 # 펜토미노 달력
 
-월·일·요일 세 칸만 남기고 펜토미노 조각 10개로 달력 보드를 모두 덮는 퍼즐 웹게임입니다. 기본 목표는 오늘 날짜이며, 다른 날짜 버튼으로 올해의 다른 날짜 문제도 풀 수 있습니다.
+월·일·요일 세 칸만 남기고 펜토미노 조각 10개로 달력 보드를 모두 덮는 퍼즐 웹게임입니다. 기본 목표는 오늘 날짜이며, 날짜 양옆의 화살표로 하루씩 이동하거나 다른 날짜 버튼으로 올해의 다른 날짜 문제를 무작위로 풀 수 있습니다.
 
 - 플레이: https://jwgung.github.io/plate-calendar/
 - 회전: 조각 클릭(탭)
@@ -15,7 +15,7 @@
 
 ## Pentomino Calendar
 
-A web puzzle: cover the calendar board with 10 pentomino pieces and leave only today's month, day and weekday uncovered. The New date button gives puzzles for other dates of the year.
+A web puzzle: cover the calendar board with 10 pentomino pieces and leave only today's month, day and weekday uncovered. The arrows move one day at a time, and the New date button picks another date of the year at random.
 
 - Play: https://jwgung.github.io/plate-calendar/
 - Rotate: click or tap a piece

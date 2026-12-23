@@ -1,6 +1,6 @@
 // 오프라인 실행: 첫 방문 때 게임 파일을 모두 저장한다.
 // VERSION은 tools/build.py가 파일 내용의 해시로 바꾼다.
-const VERSION = "7296448423";
+const VERSION = "9163c1b76b";
 const PREFIX = "plate-calendar-", CACHE = PREFIX + VERSION;
 const FILES = ["./", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "fonts/title-latin.woff2", "fonts/title-ko.woff2", "fonts/text-latin.woff2", "fonts/text-ko.woff2", "fonts/bold-latin.woff2", "fonts/bold-ko.woff2"];

@@ -16,29 +16,29 @@
 @font-face{font-family:"PC Text";font-weight:400;src:url(fonts/text-ko.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
 @font-face{font-family:"PC Text";font-weight:600;src:url(fonts/bold-latin.woff2) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
 @font-face{font-family:"PC Text";font-weight:600;src:url(fonts/bold-ko.woff2) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#15616d,#082a30);--deep:light-dark(#0c434c,#041a1e);--ink:#f7fbfa;--soft:light-dark(#c5e2e2,#a5c8c9);--line:light-dark(#3d8590,#1d4f57);--paper:light-dark(#fffdf5,#e9e6da);--text:#17363b;--sun:#ffd23f;--red:#cf2f2f;--blue:#1f5fd0}
+:root{color-scheme:light dark;--bg:light-dark(#15616d,#082a30);--deep:light-dark(#0c434c,#041a1e);--ink:#f7fbfa;--soft:light-dark(#c5e2e2,#a5c8c9);--line:light-dark(#3d8590,#1d4f57);--card:light-dark(#fff8e6,#15454e);--ci:light-dark(#17363b,#eef7f6);--shade:light-dark(#0c434c,#041a1e);--paper:light-dark(#fffdf5,#e9e6da);--text:#17363b;--sun:#ffd23f;--red:#cf2f2f;--blue:#1f5fd0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PC Text","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
-main{max-width:1120px;margin:auto;padding:18px 16px 40px;display:grid;gap:22px 40px;justify-content:center;grid-template-columns:minmax(0,660px)}
-@media(min-width:960px){main{grid-template-columns:minmax(0,var(--w,640px)) 320px}}
-#play{width:100%;max-width:max(330px,calc((100dvh - 250px)/1.02));margin-inline:auto}
-@media(min-width:960px){main{--w:max(330px,min(660px,calc((100dvh - 250px)/1.02)))}}
-h1,h2,.do{font-family:"PC Title","PC Text","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
-h1{font-size:20px;color:var(--soft)}h2{font-size:22px;margin-bottom:10px}
-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 12px;margin-bottom:10px}
-#goal{font-size:clamp(32px,8.6vw,46px);display:flex;gap:.24em;white-space:nowrap}
-#goal span{border-bottom:4px solid var(--sun)}#goal span.hid{opacity:.45;border-bottom-style:dotted}
-.lk{border:0;background:none;color:var(--soft);font:inherit;font-size:15px;padding:10px 0 10px 14px;margin:-10px 0;cursor:pointer;white-space:nowrap}.lk:hover{color:var(--ink)}#lang{justify-self:end;align-self:center}#ttl{display:flex;align-items:center;min-width:0}#home{color:var(--sun)}
-#time{text-align:right;font-size:28px;font-variant-numeric:tabular-nums}
-#msg{margin:10px 0 0;min-height:48px;font-size:15px;line-height:1.6}
-#msg.good{color:var(--sun);font-weight:600}
-#stage{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{max-width:560px;margin:auto;padding:10px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-template-areas:"head" "nav" "tip" "stage" "cam" "bar" "rec" "how" "app"}
+h1,.do,.b,#how b{font-family:"PC Title","PC Text","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+header{grid-area:head;display:flex;align-items:center;gap:8px}h1{flex:1;font-size:clamp(24px,7vw,40px);line-height:1.05}
+header .b{font-size:15px;padding:6px 10px}
+#nav{grid-area:nav;display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;align-items:center;text-align:center}#nav .b{padding:0}
+#nav>div{min-height:58px;display:grid;align-content:center;justify-items:center}
+#goal{font-size:clamp(25px,7.4vw,32px);display:flex;gap:.24em;white-space:nowrap}
+#goal span{border-bottom:3px solid var(--sun)}#goal span.hid{opacity:.45;border-bottom-style:dotted}
+#sub{display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;line-height:1.3;margin-top:4px;color:var(--soft)}#time{font-variant-numeric:tabular-nums}
+#ok{display:flex;align-items:center;gap:4px}#ok .i{width:17px;height:17px;stroke-width:3}#ok[hidden],#home[hidden]{display:none}
+#home{border:0;background:none;color:var(--sun);font:inherit;padding:10px 8px;margin:-10px -8px;cursor:pointer;display:flex;align-items:center;gap:4px}#home .i{width:17px;height:17px}
+#msg{grid-area:tip;margin:0;text-align:center;font-weight:600;font-size:16px;line-height:1.35;min-height:2.7em;display:grid;place-items:center;text-wrap:balance}
+#msg.good{color:var(--sun)}
+#stage{grid-area:stage;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #board,#tray{touch-action:none}
 #frame{background:var(--deep);border-radius:14px;padding:clamp(6px,1.4vw,12px);box-shadow:0 10px 0 -2px #0003}
 #board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));background:var(--paper);border-radius:5px;overflow:hidden;container-type:inline-size}
 #board div{aspect-ratio:1;display:grid;place-items:center;color:var(--text);font:400 5.3cqw/1 "PC Title","PC Text","Noto Sans KR",sans-serif;box-shadow:inset 0 0 0 .5px #17363b26}
-#board .m{font-size:4.1cqw;color:#0b7a75}#board .w{font-size:4.6cqw}:root[lang=en] #goal{font-size:clamp(27px,7.4vw,46px)}:root[lang=en] #board :is(.m,.w){font-size:3.9cqw}#board .sun{color:var(--red)}#board .sat{color:var(--blue)}#board .x{background:var(--deep);box-shadow:none}
+#board .m{font-size:4.1cqw;color:#0b7a75}#board .w{font-size:4.6cqw}:root[lang=en] #goal{font-size:clamp(22px,6.7vw,28px)}:root[lang=en] #board :is(.m,.w){font-size:3.9cqw}#board .sun{color:var(--red)}#board .sat{color:var(--blue)}#board .x{background:var(--deep);box-shadow:none}
 #board .t{background:var(--sun);color:#17363b}
 #tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px}
 #tray button{aspect-ratio:1/.9;background:none;border:0;border-radius:10px;padding:0;cursor:grab}
@@ -47,41 +47,40 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap
 .pc.sel{z-index:5}.pc.sel .o{stroke:#fff;stroke-width:.11}.pc.bad .o{stroke:var(--red);stroke-width:.13}
 .pc .o{stroke:#0000;stroke-width:0}
 #ghost{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;overflow:visible;z-index:1}
-.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
-.b{min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;line-height:1.25;padding:4px;cursor:pointer}
-.b{display:flex;align-items:center;justify-content:center;gap:7px}.b[hidden]{display:none}.i{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lk{display:flex;align-items:center;gap:5px}.lk[hidden]{display:none}.lk .i{width:17px;height:17px}
-.b:hover{background:var(--deep)}.b:disabled{opacity:.45;cursor:default}
-.b[aria-pressed=true],.main{background:var(--sun);border-color:var(--sun);color:#17363b}.main:hover{background:#ffe07a}
+#bar{grid-area:bar;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.b{min-height:46px;border:0;border-radius:13px;background:var(--card);color:var(--ci);font-size:17px;line-height:1.2;padding:6px 12px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;box-shadow:0 3px 0 var(--shade);touch-action:manipulation;white-space:nowrap}
+.b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shade)}.b:disabled{opacity:.5;cursor:default}.b[hidden]{display:none}
+.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#cam [aria-pressed=true],.main{background:var(--sun);color:#17363b}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media(max-width:420px){h1{white-space:nowrap}:root[lang=en] h1{font-size:17px}.lk{padding-left:10px}.bar{gap:5px}.bar .b{flex-direction:column;gap:3px;min-height:56px;font-size:13px;padding:4px 2px;white-space:nowrap}}
-#win{position:absolute;left:0;right:0;bottom:0;display:grid;align-content:center;gap:10px;text-align:center;z-index:6}
-#win[hidden]{display:none}#win p{margin:0}#win .do{font-size:30px}
-#win div{display:flex;gap:8px;justify-content:center}#win .b{padding:4px 14px}
-aside{display:grid;gap:26px;align-content:start}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.b small{display:block;font-weight:400;font-size:13px}
-.snd{width:100%;margin-top:10px}
-#ios{margin:8px 0 0;font-size:15px;line-height:1.5}
-#rec{margin:12px 0 0;font-size:14px;color:var(--soft);cursor:default;user-select:none}
-#rec span{display:flex;gap:3px;margin-top:6px}#rec i{flex:0 0 6px;height:6px;border-radius:50%;background:var(--line)}#rec .on{background:var(--sun)}
-#how{display:grid;gap:8px}#how div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}#how svg{display:block;width:120px;height:66px;background:var(--deep);border-radius:10px}#how b{display:block;font-size:17px;line-height:1.3}#how span{display:block;font-size:15px;line-height:1.4;color:var(--soft)}#note{margin:12px 0 0;font-size:14px;color:var(--soft)}
-@media(prefers-reduced-motion:reduce){.pc{transition:none}}
+#win{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(350px,100%);background:var(--card);color:var(--ci);border-radius:20px;padding:12px 14px 14px;text-align:center;box-shadow:0 4px 0 var(--shade);z-index:6}
+#win[hidden]{display:none}#win p{margin:0}#win .do{font-size:26px}#res{font-size:15px;line-height:1.4;margin:3px 0 9px!important}
+#win div{display:grid;grid-auto-flow:column;gap:8px}#win .b{padding:6px 8px;font-size:16px}#win .b:not(.main){background:light-dark(#efe3c4,#0d343b);box-shadow:none}#win .main{box-shadow:none}
+#cam{grid-area:cam;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#cam .b{font-size:16px;padding:4px 6px}.b small{display:block;font-family:"PC Text","Noto Sans KR",sans-serif;font-size:13px}
+#app{grid-area:app}#app .b{width:100%}#ios{margin:8px 0 0;font-size:15px;line-height:1.4;text-align:center}
+#rec{grid-area:rec;margin:4px 0 0;font-size:15px;color:var(--soft);cursor:default;user-select:none;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:center;align-items:center}
+#rec span{display:flex;gap:3px}#rec i{flex:0 0 6px;height:6px;border-radius:50%;background:var(--line)}#rec .on{background:var(--sun)}
+@media(max-width:430px){#bar{gap:6px}#bar .b{flex-direction:column;gap:2px;font-size:clamp(13px,4vw,15px);padding:6px 2px;min-height:58px}#lang span{display:none}#cam{gap:6px}}
+@media(min-width:900px){main{--w:clamp(360px,calc((100dvh - 86px)/1.04),760px);max-width:none;justify-content:center;grid-template-columns:minmax(0,var(--w)) 350px;column-gap:36px;row-gap:14px;grid-template-rows:auto auto auto auto auto auto 1fr auto;grid-template-areas:"stage head" "stage nav" "stage tip" "stage bar" "stage cam" "stage rec" "stage how" "stage app";padding:22px 28px}
+ #stage{align-self:start}#win{bottom:max(0px,calc(var(--w)*.18 - 67px))}header{flex-wrap:wrap}h1{flex:1 0 100%;font-size:42px}#bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#how{grid-area:how;align-content:start;margin:10px 0 0;display:grid;gap:10px}#how div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}#how svg{display:block;width:112px;height:62px;background:var(--deep);border-radius:12px}#how p{margin:0}#how b{display:block;font-weight:400;font-size:20px;line-height:1.2}#how span{display:block;font-size:16px;line-height:1.4}#how #note{font-size:15px;color:var(--soft);line-height:1.4}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.b:active{transform:none}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-rot" viewBox="0 0 24 24"><path d="M19.6 13.5A7.8 7.8 0 1 1 17.8 6.6L20 8.8M20 4v4.8h-4.8"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h10a5 5 0 0 1 0 10H9"/></symbol><symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21.5h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0 0 12 3z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6V3.5h6V6M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/></symbol><symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"/></symbol><symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16.2 9.7l4.6 4.6M20.8 9.7l-4.6 4.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M3.500 7H7c5 0 5 10 10 10h3M3.500 17H7c1.700 0 2.800-1.100 3.700-2.600M13.300 9.600C14.200 8.100 15.300 7 17 7h3M17.500 4l3 3-3 3M17.500 14l3 3-3 3"/></symbol><symbol id="i-inst" viewBox="0 0 24 24"><path d="M12 3.500v10.500M7.800 10l4.200 4.200 4.200-4.200M4.500 16v4.500h15V16"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.3 12h17.4M12 3c3.6 3.5 3.6 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol><symbol id="i-lv0" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600" opacity=".3"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv1" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv2" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600"/></symbol></svg>
-<main>
-<section id="play">
-<header><div id="ttl"><h1 data-t="h1">펜토미노 달력</h1><button id="home" class="lk" hidden><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="home"></span></button></div><button id="lang" class="lk" lang="en"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>English</span></button><div id="goal" class="do"></div><div id="time" class="do">0:00</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5h10a5 5 0 0 1 0 10H9"/></symbol><symbol id="i-hint" viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21.5h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.3 1.2 2.3h5c0-1 .4-1.6 1.2-2.3A6 6 0 0 0 12 3z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.400 13.500A7.800 7.800 0 1 0 6.200 6.600L4 8.800M4 4v4.800h4.800"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.700 4.700L19 7.500"/></symbol><symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16 9.2a4 4 0 0 1 0 5.6M18.7 6.5a7.8 7.8 0 0 1 0 11"/></symbol><symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4zM16.2 9.7l4.6 4.6M20.8 9.7l-4.6 4.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M3.500 7H7c5 0 5 10 10 10h3M3.500 17H7c1.700 0 2.800-1.100 3.700-2.600M13.300 9.600C14.200 8.100 15.300 7 17 7h3M17.500 4l3 3-3 3M17.500 14l3 3-3 3"/></symbol><symbol id="i-inst" viewBox="0 0 24 24"><path d="M12 3.500v10.500M7.800 10l4.200 4.200 4.200-4.200M4.500 16v4.500h15V16"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.3 12h17.4M12 3c3.6 3.5 3.6 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol><symbol id="i-lv0" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600" opacity=".3"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv1" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600" opacity=".3"/></symbol><symbol id="i-lv2" viewBox="0 0 24 24"><path d="M6 19v-4" stroke-width="3.600"/><path d="M12 19v-8.5" stroke-width="3.600"/><path d="M18 19v-13" stroke-width="3.600"/></symbol></svg>
+<main id="play">
+<header><h1 data-t="h1">펜토미노 달력</h1><button type="button" class="b" id="lang" lang="en"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>English</span></button><button type="button" class="b" id="snd" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-on"/></svg></button></header>
+<div id="nav"><button type="button" class="b" id="prev"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><div><div id="goal" class="do"></div><div id="sub"><span id="time">0:00</span><span id="ok" hidden><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg><span data-t="ok"></span></span><button type="button" id="home" hidden><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="home"></span></button></div></div><button type="button" class="b" id="nxt"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+<p id="msg" role="status" aria-live="polite"></p>
 <div id="stage">
 <div id="frame"><div id="board" role="img"></div></div>
 <div id="tray"></div>
-<div id="win" hidden><p class="do" data-t="win">퍼즐 완료</p><p id="res"></p><div><button class="b" id="next"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span data-t="next"></span></button><button class="b" id="again"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span></span></button></div></div>
+<div id="win" hidden><p class="do" data-t="win">퍼즐 완료</p><p id="res"></p><div><button type="button" class="b" id="again"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span data-t="again"></span></button><button type="button" class="b" id="go"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span data-t="go"></span></button></div></div>
 </div>
-<div class="bar"><button class="b" id="rot"><svg class="i" aria-hidden="true"><use href="#i-rot"/></svg><span data-t="rot">회전</span></button><button class="b" id="undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="undo">되돌리기</span></button><button class="b" id="hint"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg><span data-t="hint">힌트</span></button><button class="b" id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset">초기화</span></button><button class="b" id="more"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span data-t="more">다른 날짜</span></button></div>
-<p id="msg" role="status" aria-live="polite"></p>
-</section>
-<aside>
-<section><h2 data-t="level">난이도</h2><div class="seg" id="lv"></div><button class="b snd" id="snd" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-on"/></svg><span></span></button><button class="b snd" id="inst" hidden><svg class="i" aria-hidden="true"><use href="#i-inst"/></svg><span data-t="inst"></span></button><p id="ios" data-t="ios" hidden></p><p id="rec"></p></section>
-<section><h2 data-t="rules">하는 방법</h2><div id="how"></div><p id="note" data-t="note"></p></section>
-</aside>
+<div id="cam" role="group"></div>
+<div id="bar"><button type="button" class="b" id="undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="undo"></span></button><button type="button" class="b" id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset"></span></button><button type="button" class="b" id="hint"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg><span data-t="hint"></span></button><button type="button" class="b" id="more"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span data-t="more"></span></button></div>
+<p id="rec"></p>
+<div id="how"></div>
+<div id="app"><button type="button" class="b" id="inst" hidden><svg class="i" aria-hidden="true"><use href="#i-inst"/></svg><span data-t="inst"></span></button><p id="ios" data-t="ios" role="status" hidden></p></div>
 </main>
 <script>
 {
@@ -94,35 +93,35 @@ const BLOCK=53;
 /* ---------- 문구 (한국어·영어) ---------- */
 const COARSE=matchMedia("(pointer:coarse)").matches;
 const TX={
-ko:{title:"펜토미노 달력",h1:"펜토미노 달력",win:"퍼즐 완료",rot:"회전",undo:"되돌리기",hint:"힌트",reset:"초기화",level:"난이도",rules:"하는 방법",
- lv:["쉬움","보통","어려움"],pre:n=>n?n+"개 배치":"배치 없음",on:"소리 켜짐",off:"소리 꺼짐",inst:"앱 설치",ios:"Safari의 공유 버튼을 누르고 \"홈 화면에 추가\"를 선택하세요.",again:"다시 풀기",more:"다른 날짜",next:"다른 날짜 풀기",home:"오늘 문제",late:"오늘의 문제 풀기",other:"English",
+ko:{title:"펜토미노 달력",h1:"펜토미노 달력",win:"퍼즐 완료",undo:"되돌리기",hint:"힌트",reset:"처음부터",cam:"난이도",prev:"이전 날짜",nxt:"다음 날짜",ok:"완료",
+ lv:["쉬움","보통","어려움"],pre:n=>n?n+"개 배치":"배치 없음",on:"소리 켜짐",off:"소리 꺼짐",inst:"앱 설치",ios:"Safari의 공유 버튼을 누르고 \"홈 화면에 추가\"를 선택하세요.",again:"다시 풀기",more:"다른 날짜",go:"다른 날짜 풀기",home:"오늘 문제",late:"오늘의 문제 풀기",other:"English",
  play:"게임",goal:"목표 날짜",time:"경과 시간",board:"9열 6행 달력 보드",tray:"조각 보관함",
  mon:m=>m+1+"월",day:d=>d+"일",wd:w=>"일월화수목금토"[w]+"요일",bm:m=>m+1+"월",bw:w=>"일월화수목금토"[w],blank:"빈칸",
  rec:(m,n,x)=>`${m+1}월 완료 ${n}일${x?`, 다른 날짜 완료 ${x}개`:""}`,res:(l,t,h)=>`${l} 난이도, 시간 ${t}, 힌트 ${h}회`,
  pc:(p,st)=>`${p} 조각, ${["보관함","보드에 놓임","미리 배치됨"][st]}`,
  start:()=>"노란색 세 칸만 남기고 조각 10개를 모두 놓으세요.",
  extra:()=>"다른 날짜의 문제입니다. 노란색 세 칸만 남기세요.",
- solved:()=>"완료한 문제입니다.",left:()=>"목표 날짜만 남았습니다.",wrong:a=>`조각을 모두 놓았지만 남은 칸이 목표와 다릅니다. 남은 칸: ${a.map(label).join(", ")}`,
+ solved:()=>"완료한 문제입니다.",left:()=>"목표 날짜만 남았습니다.",wrong:a=>`남은 칸이 목표와 다릅니다. 남은 칸: ${a.map(label).join(", ")}`,
  pickFirst:()=>"조각을 먼저 누르세요.",locked:()=>"미리 배치된 조각은 옮길 수 없습니다.",
- space:f=>`공간이 부족하여 ${f?"뒤집을":"회전할"} 수 없습니다. 조각을 보드 밖으로 뺀 뒤 ${f?"뒤집으세요":"회전하세요"}.`,
+ space:f=>`공간이 부족합니다. 조각을 보드 밖으로 뺀 뒤 ${f?"뒤집으세요":"회전하세요"}.`,
  chosen:p=>`${p} 조각 선택됨.`,cant:()=>"놓을 수 없는 위치입니다.",full:()=>"이 방향으로 놓을 빈자리가 없습니다. 회전하거나 뒤집어 보세요.",undone:()=>"한 단계 되돌렸습니다.",moved:n=>`조각 ${n}개를 보관함으로 옮겼습니다.`,
- dead:n=>`현재 배치로는 완성할 수 없습니다. 빨간 테두리 조각 ${n}개를 빼야 합니다. 힌트를 다시 누르면 보관함으로 옮깁니다.`,
- hinted:(p,n)=>`${p} 조각을 놓았습니다. 남은 조각 ${n}개.`,none:()=>"보드에 놓은 조각이 없습니다.",cleared:()=>"놓은 조각을 모두 보관함으로 옮겼습니다. 되돌리기로 취소할 수 있습니다.",newday:()=>"날짜가 바뀌어 오늘의 문제를 불러왔습니다.",
+ dead:n=>`완성할 수 없는 배치입니다. 힌트를 다시 누르면 빨간 테두리 조각 ${n}개를 뺍니다.`,
+ hinted:(p,n)=>`${p} 조각을 놓았습니다. 남은 조각 ${n}개.`,none:()=>"보드에 놓은 조각이 없습니다.",cleared:()=>"조각을 모두 뺐습니다. 되돌리기로 취소할 수 있습니다.",newday:()=>"날짜가 바뀌어 오늘의 문제를 불러왔습니다.",
  how:[["목표","노란색 세 칸만 남기고 모두 덮기"],["놓기","조각을 끌어서 보드에 놓기"],["회전",COARSE?"조각 누르기":"조각 클릭"],["뒤집기",COARSE?"조각을 옆이나 위아래로 스와이프":"조각을 누른 채 짧고 빠르게 밀기"],COARSE?["빼기","조각을 보드 밖으로 끌기"]:["빼기·넣기","조각 오른쪽 클릭"]],note:"점이 있는 조각은 고정입니다. 매일 새 문제가 나오고, 다른 날짜의 문제도 풀 수 있습니다."},
-en:{title:"Pentomino Calendar",h1:"Pentomino Calendar",win:"Puzzle complete",rot:"Rotate",undo:"Undo",hint:"Hint",reset:"Reset",level:"Difficulty",rules:"How to play",
- lv:["Easy","Normal","Hard"],pre:n=>n+" placed",on:"Sound on",off:"Sound off",inst:"Install app",ios:"In Safari, tap the Share button, then choose \"Add to Home Screen\".",again:"Play again",more:"New date",next:"Another date",home:"Today",late:"Play today's puzzle",other:"한국어",
+en:{title:"Pentomino Calendar",h1:"Pentomino Calendar",win:"Puzzle complete",undo:"Undo",hint:"Hint",reset:"Restart",cam:"Difficulty",prev:"Previous date",nxt:"Next date",ok:"Completed",
+ lv:["Easy","Normal","Hard"],pre:n=>n+" placed",on:"Sound on",off:"Sound off",inst:"Install app",ios:"In Safari, tap the Share button, then choose \"Add to Home Screen\".",again:"Play again",more:"New date",go:"Another date",home:"Today",late:"Play today's puzzle",other:"한국어",
  play:"Game",goal:"Target date",time:"Elapsed time",board:"Calendar board, 9 columns by 6 rows",tray:"Piece tray",
  mon:m=>EM[m],day:d=>""+d,wd:w=>EW[w],bm:m=>EM[m].toUpperCase(),bw:w=>EW[w].slice(0,3).toUpperCase(),blank:"blank cell",
  rec:(m,n,x)=>`${EM[m]}: ${n} ${n===1?"day":"days"} completed${x?`, other dates: ${x}`:""}`,res:(l,t,h)=>`${l}, time ${t}, ${h} ${h===1?"hint":"hints"}`,
  pc:(p,st)=>`${p} piece, ${["in the tray","on the board","pre-placed"][st]}`,
  start:()=>"Place all 10 pieces and leave only the three yellow cells uncovered.",
- extra:()=>"A puzzle for another date. Leave only the three yellow cells uncovered.",
- solved:()=>"This puzzle is complete.",left:()=>"Only the target date is left.",wrong:a=>`All pieces are placed, but the uncovered cells do not match the target. Uncovered: ${a.map(label).join(", ")}`,
+ extra:()=>"Another date. Leave only the three yellow cells uncovered.",
+ solved:()=>"This puzzle is complete.",left:()=>"Only the target date is left.",wrong:a=>`Not the target date. Uncovered: ${a.map(label).join(", ")}`,
  pickFirst:()=>"Select a piece first.",locked:()=>"Pre-placed pieces cannot be moved.",
- space:f=>`Not enough space to ${f?"flip":"rotate"}. Move the piece off the board, then ${f?"flip":"rotate"} it.`,
- chosen:p=>`${p} piece selected.`,cant:()=>"The piece does not fit there.",full:()=>"No space for the piece in this direction. Try rotating or flipping it.",undone:()=>"Undid one step.",moved:n=>`Moved ${n} ${n===1?"piece":"pieces"} back to the tray.`,
- dead:n=>`This layout cannot be completed. ${n===1?"The piece outlined in red has":`The ${n} pieces outlined in red have`} to be removed. Press Hint again to move ${n===1?"it":"them"} to the tray.`,
- hinted:(p,n)=>`Placed the ${p} piece. ${n} ${n===1?"piece":"pieces"} left.`,none:()=>"No pieces to clear.",cleared:()=>"Moved all your pieces back to the tray. Use Undo to restore them.",newday:()=>"The date has changed. Today's puzzle is loaded.",
+ space:f=>`Not enough space. Move the piece off the board, then ${f?"flip":"rotate"} it.`,
+ chosen:p=>`${p} piece selected.`,cant:()=>"The piece does not fit there.",full:()=>"No space in this direction. Try rotating or flipping the piece.",undone:()=>"Undid one step.",moved:n=>`Moved ${n} ${n===1?"piece":"pieces"} back to the tray.`,
+ dead:n=>`This layout cannot be completed. Press Hint again to remove the ${n===1?"piece":n+" pieces"} outlined in red.`,
+ hinted:(p,n)=>`Placed the ${p} piece. ${n} ${n===1?"piece":"pieces"} left.`,none:()=>"No pieces to clear.",cleared:()=>"All your pieces are back in the tray. Undo restores them.",newday:()=>"The date has changed. Today's puzzle is loaded.",
  how:[["Goal","Cover everything except the three yellow cells"],["Place","Drag a piece onto the board"],["Rotate",COARSE?"Tap a piece":"Click a piece"],["Flip",COARSE?"Swipe a piece sideways, up or down":"Press a piece and flick it quickly"],COARSE?["Remove","Drag a piece off the board"]:["Remove or put back","Right-click a piece"]],note:"Pieces with a dot are fixed. A new puzzle comes every day, and you can play other dates too."}};
 const EM="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),EW="Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
 const PCS=[["F","#ef6f5e",[[0,1],[1,0],[1,1],[1,2],[2,2]]],["I","#f4a63a",[[0,0],[1,0],[2,0],[3,0],[4,0]]],["L","#5aa9e6",[[0,0],[1,0],[2,0],[3,0],[3,1]]],["N","#b58be0",[[0,1],[0,2],[0,3],[1,0],[1,1]]],["P","#f28fb1",[[0,1],[0,2],[1,0],[1,1],[1,2]]],["T","#4cb58d",[[0,0],[0,1],[0,2],[1,1],[2,1]]],["U","#d98a5b",[[0,0],[0,1],[1,0],[2,0],[2,1]]],["V","#7f95ea",[[0,2],[1,2],[2,2],[2,1],[2,0]]],["Y","#c7c25a",[[0,2],[1,0],[1,1],[1,2],[1,3]]],["Z","#8fbcc0",[[0,0],[0,1],[1,1],[2,1],[2,2]]]];
@@ -218,7 +217,7 @@ function shape(k){const e=els[k],o=G.p[k].o,tag=o+"/"+!!G.p[k].lock;if(e.tag===t
   const c=e.q("circle"),m=a.reduce((b,p)=>{const n=a.filter(q=>Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])===1).length;return n>b[1]?[p,n]:b},[a[0],0])[0];c.setAttribute("cx",m[1]+.5);c.setAttribute("cy",m[0]+.5);c.style.display=G.p[k].lock?"":"none"}
 const put=(e,x,y,s)=>{e.setAttribute("width",1);e.setAttribute("height",1);e.style.transform=`translate(${x}px,${y}px) scale(${s})`};
 function showGhost(k,o,x,y,ok){const p=ghost.firstChild;ghost.style.display="";p.setAttribute("d",outline(OR[k][o],.03,.14));p.setAttribute("fill",ok?"#17363b":"#cf2f2f");p.setAttribute("opacity",ok?.3:.28);put(ghost,bx+x*cs,by+y*cs,cs)}
-function measure(){const s=$("stage").getBoundingClientRect(),b=$("board").getBoundingClientRect();cs=b.width/9;bx=b.left-s.left;by=b.top-s.top;slots=[...$("tray").children].map(e=>{const r=e.getBoundingClientRect();return{x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height}});$("win").style.height=$("tray").offsetHeight+"px"}
+function measure(){const s=$("stage").getBoundingClientRect(),b=$("board").getBoundingClientRect();cs=b.width/9;bx=b.left-s.left;by=b.top-s.top;slots=[...$("tray").children].map(e=>{const r=e.getBoundingClientRect();return{x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height}})}
 function draw(instant){
   const g=goalOf(G.date),m=occ();
   G.p.forEach((q,k)=>{const e=els[k];shape(k);
@@ -231,7 +230,7 @@ function draw(instant){
     const b=$("tray").children[k];b.setAttribute("aria-label",T().pc(PCS[k][0],q.lock?2:q.x!=null?1:0));b.setAttribute("aria-pressed",k===sel)});
   if(!drag?.on)ghost.style.display="none";
   [...$("goal").children].forEach((e,i)=>e.classList.toggle("hid",m[g[i]]!=null));
-  $("undo").disabled=!G.undo.length&&!back||G.win;$("home").hidden=!G.x;$("next").classList.toggle("main",!G.late);$("again").classList.toggle("main",!!G.late);for(const i of["rot","hint"])$(i).disabled=G.win;
+  $("undo").disabled=!G.undo.length&&!back||G.win;$("home").hidden=!G.x;$("ok").hidden=!store[G.x?"more":"done"][G.date];$("go").classList.toggle("main",!G.late);$("again").classList.toggle("main",!!G.late);$("hint").disabled=G.win;
   $("win").hidden=!G.win;$("tray").style.visibility=G.win?"hidden":"";
   $("again").lastChild.textContent=G.late?T().late:T().again;
   if(G.win)$("res").textContent=T().res(T().lv[G.lv],fmt(G.t),G.hints);
@@ -337,16 +336,19 @@ let ac;function beep(t){if(!store.sound)return;try{ac??=new(window.AudioContext|
 const fmt=t=>{t=Math.floor(t);return(t>=3600?Math.floor(t/3600)+":"+pad(Math.floor(t/60)%60):Math.floor(t/60))+":"+pad(t%60)};
 const clock=()=>$("time").textContent=fmt(G.t);
 function side(){
-  $("lv").innerHTML=LV.map((c,i)=>`<button class="b" id="lv${i}" aria-pressed="${i===G.lv}"><svg class="i" aria-hidden="true"><use href="#i-lv${i}"/></svg><span>${T().lv[i]}<small>${T().pre(c)}</small></span></button>`).join("");
+  $("cam").innerHTML=LV.map((c,i)=>`<button class="b" id="lv${i}" aria-pressed="${i===G.lv}"><svg class="i" aria-hidden="true"><use href="#i-lv${i}"/></svg><span>${T().lv[i]}<small>${T().pre(c)}</small></span></button>`).join("");
   const t=new Date(),n=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),on=[];for(let d=1;d<=n;d++)on.push(!!store.done[iso(new Date(t.getFullYear(),t.getMonth(),d))]);
   $("rec").innerHTML=`${T().rec(t.getMonth(),on.filter(Boolean).length,Object.keys(store.more).length)}<span aria-hidden="true">${on.map(v=>`<i${v?' class="on"':""}></i>`).join("")}</span>`;
-  $("snd").setAttribute("aria-pressed",store.sound);$("snd").lastChild.textContent=store.sound?T().on:T().off;$("snd").querySelector("use").setAttribute("href",store.sound?"#i-on":"#i-off")}
-$("lv").onclick=e=>{const b=e.target.closest("button");if(b){load(G.x?G.date:today(),+b.id.slice(2),false,G.x);$("play").scrollIntoView({block:"nearest"})}};
+  $("snd").setAttribute("aria-pressed",store.sound);$("snd").setAttribute("aria-label",store.sound?T().on:T().off);$("snd").title=store.sound?T().on:T().off;$("snd").querySelector("use").setAttribute("href",store.sound?"#i-on":"#i-off")}
+$("cam").onclick=e=>{const b=e.target.closest("button");if(b){load(G.x?G.date:today(),+b.id.slice(2),false,G.x);$("stage").scrollIntoView({block:"nearest"})}};
 $("snd").onclick=()=>{store.sound=!store.sound;save();side();beep("put")};
-$("rot").onclick=()=>rotate(sel);$("undo").onclick=undo;$("hint").onclick=hint;
+$("undo").onclick=undo;$("hint").onclick=hint;
 $("reset").onclick=()=>{if(G.win)return again();if(!G.p.some(q=>q.x!=null&&!q.lock))return say("none");push();G.p.forEach(q=>{if(!q.lock)q.x=q.y=null});sel=-1;say("cleared");after()};
 const again=()=>load(G.x?G.date:today(),G.lv,true,G.x);
-$("again").onclick=again;$("more").onclick=$("next").onclick=more;$("home").onclick=()=>load(today(),G.lv);
+$("again").onclick=again;$("more").onclick=$("go").onclick=more;$("home").onclick=()=>load(today(),G.lv);
+// 하루 단위 이동. 오늘에 도달하면 오늘 문제를 연다
+const step=n=>{if(drag)return;const d=parse(G.date);d.setDate(d.getDate()+n);const s=iso(d);load(s,G.lv,false,s===today()?0:1)};
+$("prev").onclick=()=>step(-1);$("nxt").onclick=()=>step(1);
 // 설명 그림: 조각 모양은 게임과 같은 outline()으로 그린다
 const PIC=(()=>{
   const pc=(a,c,x,y,k=1,op=1)=>`<g transform="translate(${x} ${y}) scale(${k})" opacity="${op}"><path d="${outline(a,.04,.16)}" fill="${c}"/><path d="${outline(a,.14,.1)}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".07"/></g>`;
@@ -361,8 +363,8 @@ const PIC=(()=>{
     svg(`<g transform="translate(.7 .75)">${grid(4,4)}${pc(P,pk,.5,1)}</g>${pc(P,pk,7,1.900,.85,.45)}${line(COARSE?"M5.200 2.750h1.400M5.950 2.100l.65.65-.65.65":"M5.100 2.200h1.500M6 1.600l.6.6-.6.6M6.600 3.400H5.100M5.700 2.800l-.6.6.6.6")}`)]})();
 function goalText(){const d=parse(G.date),t=T(),g=goalOf(G.date),m=occ();$("goal").innerHTML=[t.mon(d.getMonth()),t.day(d.getDate()),t.wd(d.getDay())].map((v,i)=>`<span${m[g[i]]!=null?' class="hid"':""}>${v}</span>`).join("")}
 function words(){const t=T();document.documentElement.lang=t===TX.ko?"ko":"en";document.title=t.title;
-  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);for(const i of["play","goal","time","board","tray"])$(i).setAttribute("aria-label",t[i]);
-  $("how").innerHTML=t.how.map(([a,b],i)=>`<div>${PIC[i]}<p style="margin:0"><b>${a}</b><span>${b}</span></p></div>`).join("");$("lang").lastChild.textContent=t.other;$("lang").lang=t===TX.ko?"en":"ko";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);for(const i of["play","goal","time","board","tray","cam","prev","nxt"])$(i).setAttribute("aria-label",t[i]);$("lang").setAttribute("aria-label",t.other);
+  $("how").innerHTML=t.how.map(([a,b],i)=>`<div>${PIC[i]}<p><b>${a}</b><span>${b}</span></p></div>`).join("")+`<p id="note">${t.note}</p>`;$("lang").lastChild.textContent=t.other;$("lang").lang=t===TX.ko?"en":"ko";
   [...$("board").children].forEach((e,i)=>{const c=CELLS[i];if(c[0]==="m")e.textContent=t.bm(c.slice(1)-1);if(c[0]==="w")e.textContent=t.bw(+c[1])});
   if(G){goalText();say(last_[0],...last_[1]);side();measure();draw(true)}}
 $("lang").onclick=()=>{store.lang=T()===TX.ko?"en":"ko";save();words()};
