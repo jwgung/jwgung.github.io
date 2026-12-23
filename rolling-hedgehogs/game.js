@@ -8,13 +8,13 @@ const TX={
   tip:['고슴도치를 밀어서 굴리세요. 낮은 울타리 밖에서 엄마가 기다립니다.','오소리가 있는 칸에는 놓을 수 없습니다.','오소리를 다리 사이에 두고 지나갈 수 있습니다.'],
   play:'밀거나 화살표를 눌러 굴리세요.',badger:'오소리가 있는 칸이라 굴릴 수 없습니다.',wall:'높은 울타리에 막혀 굴릴 수 없습니다.',hinted:'노란 화살표 방향으로 굴리세요.',
   win:'탈출 성공',done:n=>`푼 문제 ${n} / ${PUZZLES.length}`,
-  board:'게임 보드. 방향키로 고슴도치를 굴립니다.',how:[['목표','낮은 울타리를 넘어 엄마에게 갑니다.'],['굴리기','민 방향으로 한 번 넘어갑니다.'],['오소리','칸이 겹치면 안 됩니다. 다리 사이는 됩니다.']]},
+  board:'게임 보드. 방향키로 고슴도치를 굴립니다.',how:[['목표','낮은 울타리를 넘어 엄마에게 갑니다.'],['굴리기','민 방향으로 한 번 넘어갑니다. 어두운 고슴도치가 아래층입니다.'],['오소리','칸이 겹치면 안 됩니다. 다리 사이는 됩니다.']]},
  en:{title:'Rolling Hedgehogs',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',on:'Sound on',off:'Sound off',view:'View',views:['Tilt','Top','Low'],left:'Left',right:'Right',leftA:'Rotate view left 90 degrees',rightA:'Rotate view right 90 degrees',
   name:(l,n)=>`Level ${l}, puzzle ${n}`,level:l=>`Level ${l}`,solved:'Solved',
   tip:['Push the hedgehogs to roll them. Mom is waiting past the low hedge.','You can’t land on a badger.','You can pass with a badger between the legs.'],
   play:'Push, or tap an arrow, to roll.',badger:'A badger is on that spot.',wall:'The high hedge is in the way.',hinted:'Roll in the direction of the yellow arrow.',
   win:'Escaped',done:n=>`Solved ${n} / ${PUZZLES.length}`,
-  board:'Game board. Roll the hedgehogs with the arrow keys.',how:[['Goal','Get over the low hedge to Mom.'],['Roll','The piece tips over once, the way you push.'],['Badgers','Never land on one. Between the legs is fine.']]}
+  board:'Game board. Roll the hedgehogs with the arrow keys.',how:[['Goal','Get over the low hedge to Mom.'],['Roll','The piece tips over once, the way you push. Darker hedgehogs are the lower layer.'],['Badgers','Never land on one. Between the legs is fine.']]}
 };
 const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // 저장: i 현재 문제, m 풀던 기록, s 푼 문제. 문제 번호가 바뀌어도 기록이 유지되도록 문제 내용(id)으로 저장한다

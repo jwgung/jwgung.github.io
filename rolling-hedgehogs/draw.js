@@ -1,5 +1,5 @@
 // 그리기: 캔버스 2D로 원근 투영한 정원과 고슴도치 조각
-const CAM=26, PITCH=[65,86,47].map(a=>a*Math.PI/180);     // 시점: 비스듬히, 위에서, 낮게
+const CAM=18, PITCH=[65,86,47].map(a=>a*Math.PI/180);     // 시점: 비스듬히, 위에서, 낮게
 const mul=(v,k)=>[v[0]*k,v[1]*k,v[2]*k], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], unit=v=>mul(v,1/Math.hypot(...v));
 const random=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -66,7 +66,7 @@ function exitHedge(g,v){const h=tall(-v.c,.38),L=[()=>hedge(g,v,-.6,2.42,-1.45,-
 const LAYERS={back:(g,v)=>{garden(g,v);walls(g,v,false)},exit:exitHedge,near:(g,v)=>walls(g,v,true)};
 
 const SPINES=Array.from({length:46},(_,i)=>{const z=1-(2*i+1)/46,r=Math.sqrt(1-z*z),a=i*2.39996;return [r*Math.cos(a),r*Math.sin(a),z]});
-const TONE=[['#8a5a3c','#5f3a26','#3d2317','#f2d6a8'],['#b5733f','#8a4f28','#5a3018','#ffe3b0'],['#dcae78','#bd8850','#7d5230','#fff3d8']];   // 밝은 면, 어두운 면, 가시 바탕, 가시 끝
+const TONE=[['#a9693f','#7b4627','#4a2916','#f6dcae'],['#c98545','#96592c','#5d3519','#ffe8bb'],['#d29d66','#a4703f','#66421f','#fff3d8']];   // 밝은 면, 어두운 면, 가시 바탕, 가시 끝
 const seen=(d,v)=>{const x=d[0]*v.c-d[1]*v.s,y=d[0]*v.s+d[1]*v.c;return [x,y*v.sn-d[2]*v.cs,y*v.cs+d[2]*v.sn]};   // 화면 오른쪽, 화면 아래, 카메라 쪽
 const dot2=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 const arc=(g,x,y,rx,ry,a,b,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.ellipse(x,y,rx,ry,0,a,b);g.stroke()};
@@ -77,16 +77,19 @@ function heart(g,x,y,s,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y+s*.9);g.bezie
 // 삼각형 가시 하나(현재 경로에 추가). (x,y)에서 (dx,dy)로 뻗고 밑변의 절반이 w
 function spike(g,x,y,dx,dy,w){const l=Math.hypot(dx,dy)||1,nx=-dy/l*w,ny=dx/l*w;g.moveTo(x+nx,y+ny);g.lineTo(x+dx,y+dy);g.lineTo(x-nx,y-ny);g.closePath()}
 // 공처럼 몸을 만 아기 고슴도치. 가시는 조각과 함께 돌고, 얼굴은 굴러갈 때만 기울었다가 앞을 본다
-function hog(g,v,b,i,rot,nod,mood){
-  const c=v.p(...b.c),R=c[2]*.5,T=TONE[i%3],X=c[0],Y=c[1];
+// low: 조각의 맨 위층보다 몇 층 아래인지. 아래층일수록 어둡고 작게 그려 입체 모양이 보이게 한다
+function hog(g,v,b,i,rot,nod,mood,low=0){
+  const c=v.p(...b.c),R=c[2]*(.5-.02*Math.min(1,low)),T=TONE[i%3],X=c[0],Y=c[1];
   const q=seen(nod([...v.at(0,0,-.05+(i*7%5-2)*.03,v.cs),v.sn]),v),fx=X+q[0]*R*.62,fy=Y+(q[1]+.2)*R*.75;                // 얼굴 가운데
   const S=SPINES.map(s=>seen(rot(s),v)),turn=Math.atan2(S[20][1],S[20][0]);
-  g.lineJoin='round';g.lineWidth=R*.08;g.strokeStyle=g.fillStyle=T[2];g.beginPath();
-  for(let k=0;k<15;k++){const a=turn+k/15*6.2832;spike(g,X+Math.cos(a)*R*.8,Y+Math.sin(a)*R*.8,Math.cos(a)*R*.36,Math.sin(a)*R*.36,R*.2)}g.fill();g.stroke();
+  const H=g.createRadialGradient(X,Y+R*.12,R*.8,X,Y+R*.12,R*1.45);H.addColorStop(0,'#1a0d2299');H.addColorStop(1,'#1a0d2200');dot2(g,X,Y+R*.12,R*1.45,H);   // 뒤쪽과 떨어져 보이게 하는 그림자
+  const shade=()=>{const k=low<1?low*.42:.42+.14*Math.min(1,low-1);if(k<.01)return;g.fillStyle=`rgba(58,22,16,${k.toFixed(3)})`;g.beginPath();for(const [x,y,a,b,w] of edge)spike(g,x,y,a,b,w);g.moveTo(X+R*.96,Y);g.arc(X,Y,R*.96,0,6.2832,true);g.fill()};
+  const edge=[];g.lineJoin='round';g.lineWidth=R*.1;g.strokeStyle='#2a150c';g.fillStyle=T[2];g.beginPath();
+  for(let k=0;k<15;k++){const a=turn+k/15*6.2832;edge.push([X+Math.cos(a)*R*.8,Y+Math.sin(a)*R*.8,Math.cos(a)*R*.31,Math.sin(a)*R*.31,R*.2]);spike(g,...edge[k])}g.stroke();g.fill();
   const G=g.createRadialGradient(X-R*.3,Y-R*.5,R*.1,X,Y,R);G.addColorStop(0,T[0]);G.addColorStop(1,T[1]);dot2(g,X,Y,R*.93,G);
   for(const [col,at,len,w] of [[T[2],0,.34,.1],[T[3],.2,.14,.045]]){g.fillStyle=col;g.beginPath();
     for(const p of S)if(p[2]>.12){const dx=p[0]*.8,dy=p[1]*.8-.45,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,x=X+(p[0]*.82+ux*at)*R,y=Y+(p[1]*.82+uy*at)*R;spike(g,x,y,ux*len*R,uy*len*R,w*R)}g.fill()}
-  if(q[2]<-.1)return;
+  if(q[2]<-.1)return shade();
   const w=Math.max(.35,Math.min(1,.35+q[2]*.7)),E=(x,y,rx,ry,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(fx+x*R,fy+y*R,rx*R,ry*R,0,0,7);g.fill()};
   g.save();g.translate(fx,fy);g.scale(1,w);g.translate(-fx,-fy);
   for(const s of [-1,1]){E(s*.55,-.4,.2,.2,T[2]);E(s*.55,-.4,.155,.155,T[0]);E(s*.55,-.37,.095,.1,'#f5aa9c')}
@@ -104,7 +107,7 @@ function hog(g,v,b,i,rot,nod,mood){
   if(mood==='bump')E(0,.37,.07,.08,'#b0473c');
   else if(mood==='happy'){g.fillStyle='#b0473c';g.beginPath();g.ellipse(fx,fy+.3*R,.13*R,.14*R,0,0,Math.PI);g.fill()}
   else for(const s of [-1,1])arc(g,fx+s*.06*R,fy+.29*R,.06*R,.05*R,.1,Math.PI-.1,R*.04,ink);
-  g.restore();
+  g.restore();shade();
 }
 // 울타리 밖에서 기다리는 엄마 고슴도치. wave: 손 흔드는 각도, mood: happy·blink·그 외
 function mother(g,v,wave,mood){
@@ -168,10 +171,11 @@ function drawScene(g,v,st,layers){
   L.back();
   if(st.mark)for(const p of st.mark.cells)if(p[1]!==-1){poly(g,v,ring(p[0],p[1],.01,.47),st.mark.ok?'#fff6c9d9':'#e23b22cc');poly(g,v,ring(p[0],p[1],.01,.34),st.mark.ok?'#ffd23fcc':'#ff8a70cc')}
   g.beginPath();for(const b of st.balls){const [x,y,z]=b.c;ring(...v.at(x,y,.1+z*.2,.06+z*.1),0,.47,16).forEach((p,i)=>{const s=v.p(...p);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])});g.closePath()}g.fillStyle='#1d3a1652';g.fill();
+  const top=Math.max(...st.balls.map(b=>b.c[2]));
   const front=(p,b)=>v.dep(...b.c)>v.dep(...p)+.05;
   const holes=(st.bad||[]).map(p=>({p,bad:st.alert&&st.alert[p]}))
     .map(h=>{const c=v.p(...v.at(...h.p,0,-.02),.12);return {...h,x:c[0],y:c[1],r:c[2]*.46}}).filter(h=>st.balls.some(b=>front(h.p,b)&&near(v,b,h,.8)));
-  const things=[...st.balls.map((b,i)=>({y:b.c[1],d:v.dep(...b.c),f:()=>veil(g,v,b,holes,q=>hog(q,v,b,i,rot,nod,st.mood||(st.blink===i%3?'blink':'')))})),...(st.bad||[]).map(p=>({y:p[1],d:v.dep(...p)-.3,f:()=>badger(g,v,p[0],p[1],st.alert&&st.alert[p]||0)}))].sort((a,b)=>a.d-b.d);
+  const things=[...st.balls.map((b,i)=>({y:b.c[1],d:v.dep(...b.c),f:()=>veil(g,v,b,holes,q=>hog(q,v,b,i,rot,nod,st.mood||(st.blink===i%3?'blink':''),top-b.c[2]))})),...(st.bad||[]).map(p=>({y:p[1],d:v.dep(...p)-.3,f:()=>badger(g,v,p[0],p[1],st.alert&&st.alert[p]||0)}))].sort((a,b)=>a.d-b.d);
   const out=things.filter(t=>t.y<-1.02),inn=things.filter(t=>t.y>=-1.02),draw=l=>l.forEach(t=>t.f()),ma=()=>st.mom&&mother(g,v,st.mom.wave||0,st.mom.mood);
   if(v.c>.01){ma();draw(out);L.exit();draw(inn);L.near()}                       // 출구가 뒤쪽
   else if(v.c<-.01){draw(inn);L.near();L.exit();draw(out);ma()}                 // 출구가 앞쪽
