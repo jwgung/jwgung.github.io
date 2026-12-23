@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>데굴데굴 고슴도치</title>
-<meta name="claude:search" content="데굴데굴 고슴도치, 굴리기 퍼즐 웹게임. 고슴도치 10마리가 붙은 조각을 상하좌우로 굴려 오소리를 피하고 낮은 울타리 밖에서 기다리는 엄마에게 간다. 5단계 380문제, 시점 변경(기본·탑뷰·쿼터뷰), 힌트, 되돌리기, 푼 문제 표시가 있으며 한국어와 영어를 지원한다. Rolling Hedgehogs, a rolling block logic puzzle in an autumn garden, in the style of the board game Hedgehog Escape.">
+<meta name="claude:search" content="데굴데굴 고슴도치, 굴리기 퍼즐 웹게임. 고슴도치 10마리가 붙은 조각을 상하좌우로 굴려 오소리를 피하고 낮은 울타리 밖에서 기다리는 엄마에게 간다. 5단계 380문제, 시점 변경(기본·탑뷰·쿼터뷰, 좌우 90도 회전), 힌트, 되돌리기, 푼 문제 표시가 있으며 한국어와 영어를 지원한다. Rolling Hedgehogs, a rolling block logic puzzle in an autumn garden, in the style of the board game Hedgehog Escape.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%236d3f27'/%3E%3Ccircle cx='16' cy='18' r='9' fill='%23f4d3a4'/%3E%3Ccircle cx='12.500' cy='16' r='1.700'/%3E%3Ccircle cx='19.500' cy='16' r='1.700'/%3E%3Cellipse cx='16' cy='20' rx='2.200' ry='1.700'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f4bd3f">
@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
 h1,h2,.b,#name,#wt,#how b{font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;margin:0}
-main{max-width:560px;margin:auto;padding:10px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-template-areas:"head" "nav" "tip" "stage" "bar" "how"}
+main{max-width:560px;margin:auto;padding:10px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-template-areas:"head" "nav" "tip" "stage" "cam" "bar" "how"}
 header{grid-area:head;display:flex;align-items:center;gap:8px}h1{flex:1;font-size:clamp(24px,7vw,40px);line-height:1.05}
 .b{min-height:46px;border:0;border-radius:13px;background:var(--card);color:var(--ink);font-size:17px;line-height:1.2;padding:6px 12px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;box-shadow:0 3px 0 var(--line);touch-action:manipulation;white-space:nowrap}
 .b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}.b:disabled{opacity:.5;cursor:default}.b[hidden]{display:none}
@@ -23,9 +23,9 @@ header .b{font-size:15px;padding:6px 10px}
 #nav{grid-area:nav;display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;align-items:center;text-align:center}#nav .b{padding:0}
 #name{font-size:22px;line-height:1.15;display:flex;justify-content:center;align-items:center;gap:8px}#nav>div{min-height:50px;display:grid;align-content:center;justify-items:center}#count{font-size:15px;line-height:1.3;color:var(--soft);display:flex;align-items:center;gap:4px}#count[hidden]{display:none}#count .i{width:17px;height:17px;stroke-width:3}
 #tip{grid-area:tip;margin:0;text-align:center;font-weight:600;font-size:16px;line-height:1.35;min-height:2.7em;display:grid;place-items:center;text-wrap:balance}
-#stage{grid-area:stage;position:relative;height:clamp(300px,calc(100dvh - 292px),min(116vw,640px));margin:0 -8px}
+#stage{grid-area:stage;position:relative;height:clamp(300px,calc(100dvh - 344px),min(116vw,640px));margin:0 -8px}
 #cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#cv:active{cursor:grabbing}
-#view{position:absolute;right:8px;top:0;font-size:15px;padding:6px 10px}
+#cam{grid-area:cam;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#cam .b{font-size:16px;min-height:44px;padding:4px 6px}
 #bar{grid-area:bar;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #win{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(330px,92%);background:var(--card);border-radius:20px;padding:16px;text-align:center;box-shadow:0 6px 0 var(--line),0 14px 30px #0005}
 #win[hidden]{display:none}#wt{font-size:30px;line-height:1.1}#wr{margin:4px 0 12px;font-size:15px;line-height:1.4}#win div{display:grid;grid-auto-flow:column;gap:8px}
@@ -39,7 +39,7 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width
 #lv button{height:46px;border:2px solid var(--line);border-radius:11px;background:none;color:var(--ink);font:inherit;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px}#lv b{font-size:17px}#lv .i{width:16px;height:16px;stroke-width:3.4}
 #lv .ok{background:var(--bg);border-color:var(--bg)}#lv [aria-current]{outline:3px solid var(--go);outline-offset:1px}
 @media(max-width:430px){#bar{gap:6px}#bar .b{flex-direction:column;gap:2px;font-size:clamp(13px,4vw,15px);padding:6px 2px;min-height:58px}#lang span{display:none}}
-@media(min-width:900px){main{max-width:1180px;grid-template-columns:minmax(0,1fr) 350px;column-gap:36px;row-gap:14px;grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"stage head" "stage nav" "stage tip" "stage bar" "stage how";padding:22px 28px}
+@media(min-width:900px){main{max-width:1180px;grid-template-columns:minmax(0,1fr) 350px;column-gap:36px;row-gap:14px;grid-template-rows:auto auto auto auto auto 1fr;grid-template-areas:"stage head" "stage nav" "stage tip" "stage bar" "stage cam" "stage how";padding:22px 28px}
  #stage{height:clamp(420px,calc(100dvh - 44px),860px);margin:0}header{flex-wrap:wrap}h1{flex:1 0 100%;font-size:42px}#bar{grid-template-columns:repeat(2,minmax(0,1fr))}#how canvas{width:126px;height:88px}#how li{grid-template-columns:126px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.b:active{transform:none}}
 </style></head><body>
@@ -53,17 +53,19 @@ dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width
 <symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16.200 9.700l4.600 4.600M20.800 9.700l-4.600 4.600"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.300 12h17.400M12 3c3.600 3.500 3.600 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol>
 <symbol id="i-view" viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M3.500 11h9.500v9.500H3.500zM9.500 5h5a5 5 0 0 1 5 5v3.500M16.500 11l3 3 3-3"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M20.500 11H11v9.500h9.500zM14.500 5h-5a5 5 0 0 0-5 5v3.500M7.500 11l-3 3-3-3"/></symbol>
 <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.700 4.700L19 7.500"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol></svg>
 <main>
 <header><h1 id="title">데굴데굴 고슴도치</h1><button type="button" class="b" id="lang">English</button><button type="button" class="b" id="snd" aria-label="소리"></button></header>
 <div id="nav"><button type="button" class="b" id="prev" aria-label="이전 문제"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><div><div id="name"></div><div id="count" hidden></div></div><button type="button" class="b" id="next" aria-label="다음 문제"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
-<p id="tip" role="status">고슴도치를 밀어서 굴리세요. 위쪽 낮은 울타리 밖에서 엄마가 기다립니다.</p>
-<div id="stage"><canvas id="cv" role="img"></canvas><button type="button" class="b" id="view"></button>
+<p id="tip" role="status">고슴도치를 밀어서 굴리세요. 낮은 울타리 밖에서 엄마가 기다립니다.</p>
+<div id="stage"><canvas id="cv" role="img"></canvas>
 <section id="win" hidden aria-live="polite"><h2 id="wt"></h2><p id="wr"></p><div><button type="button" class="b" id="again"></button><button type="button" class="b go" id="go"></button></div></section></div>
+<div id="cam"><button type="button" class="b" id="left"></button><button type="button" class="b" id="view"></button><button type="button" class="b" id="right"></button></div>
 <div id="bar"><button type="button" class="b" id="undo">되돌리기</button><button type="button" class="b" id="reset">처음부터</button><button type="button" class="b" id="hint">힌트</button><button type="button" class="b" id="open">문제 목록</button></div>
 <ul id="how"></ul>
 </main>
 <dialog id="list" aria-labelledby="lt"><div id="top"><h2 id="lt">문제 목록</h2><span id="sum"></span><button type="button" class="b" id="shut" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="tabs"></div><div id="lv"></div></dialog>
-<script src="engine.js?v=a5de3b12"></script><script src="puzzles.js?v=a5de3b12"></script><script src="draw.js?v=a5de3b12"></script><script src="game.js?v=a5de3b12"></script>
+<script src="engine.js?v=9bf87c46"></script><script src="puzzles.js?v=9bf87c46"></script><script src="draw.js?v=9bf87c46"></script><script src="game.js?v=9bf87c46"></script>
 </body></html>

@@ -11,7 +11,7 @@ function boot({w=374,h=400,store={},lang='ko-KR'}={}){
   // 크기를 먼저 정한 캔버스에 문맥을 붙이기 위해 width 변경 시 새 캔버스를 만든다
   W.addEventListener('error',e=>errs.push(e.message));
   const src=['engine','puzzles','draw','game'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n;\n').replace("const cv=$('cv'),g=cv.getContext('2d');","const cv=$('cv');let g=new Proxy({},{get:(_,k)=>{const c=cv.getContext('2d'),v=c[k];return typeof v==='function'?v.bind(c):v},set:(_,k,v)=>{cv.getContext('2d')[k]=v;return true}});");
-  W.setInterval=()=>0;W.eval(src+';window.T={PUZZLES,solve,flat,roll,makeView,FULL,pieceBox,blocked,OLD300,OLD60,SIZES,PITCH}');
+  W.setInterval=()=>0;W.eval(src+';window.T={PUZZLES,solve,flat,roll,makeView,FULL,pieceBox,blocked,OLD300,OLD60,SIZES,PITCH,full}');
   const run=(ms,dt=30)=>{const end=now+ms;while(now<end){now+=dt;const q=raf;raf=[];q.forEach(f=>f(now))}};
   const $=i=>W.document.getElementById(i);
   return {W,$,run,errs,key:(k,o={})=>W.document.dispatchEvent(new W.KeyboardEvent('keydown',{key:k,bubbles:true,...o})),
@@ -58,6 +58,16 @@ if(require.main===module)(()=>{
   const b=T.pieceBox(T.makeView(r.w,r.h,T.FULL,T.PITCH[v]),T.flat(T.PUZZLES[0].cells).map(c=>({c}))),x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,p={U:[x,b[1]-12],D:[x,b[3]+12],L:[b[0]-12,y],R:[b[2]+12,y]}[s[0]];r.ptr('pointerdown',...p);r.ptr('pointerup',...p);r.run(300);ok('tap in view '+v,r.S().m[0]===s[0]);
   r.key(K[s[1]]);r.run(60);r.$('view').click();r.run(900);ok('view during roll',r.S().m[0]===s.slice(0,2)&&r.S().v===(v+1)%3&&!r.errs.length)}
  r=boot({store:{'rolling-hedgehogs-3':'{"v":9}'}});r.run(50);ok('bad view',r.$('view').textContent==='기본');
+ // 좌우 회전: 네 방향 모두에서 방향키, 화살표, 밀기가 화면 방향을 따른다
+ const RG='URDL',scr=(d,y)=>RG[(RG.indexOf(d)+y)%4],XY={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
+ for(let y=0;y<4;y++)for(const v of [0,1,2]){const Q=T.PUZZLES[130+y*20+v],a=T.solve(T.flat(Q.cells),Q.bad);r=boot({store:{'rolling-hedgehogs-3':JSON.stringify({i:Q.id,v,m:{},s:{}})}});r.run(50);
+  for(let i=0;i<y;i++){r.$('right').click();r.run(i?500:150)}r.run(500);ok('yaw '+y,(r.S().y||0)===y);if(!v)r.shot('yaw'+y);
+  r.key(K[scr(a[0],y)]);r.run(300);ok('key y'+y+v,r.S().m[r.S().i]===a[0]);
+  let q=T.roll(T.flat(Q.cells),a[0]);const b=T.pieceBox(T.makeView(r.w,r.h,T.full(y*Math.PI/2),T.PITCH[v],y*Math.PI/2),q.map(c=>({c}))),x=(b[0]+b[2])/2,z=(b[1]+b[3])/2,p={U:[x,b[1]-12],D:[x,b[3]+12],L:[b[0]-12,z],R:[b[2]+12,z]}[scr(a[1],y)];r.ptr('pointerdown',...p);r.ptr('pointerup',...p);r.run(300);ok('arrow y'+y+v,r.S().m[r.S().i]===a.slice(0,2));
+  const d=XY[scr(a[2],y)];r.ptr('pointerdown',180,200);r.ptr('pointermove',180+d[0]*40,200+d[1]*40);r.ptr('pointermove',180+d[0]*80,200+d[1]*80);r.ptr('pointerup',180+d[0]*80,200+d[1]*80);r.run(400);ok('push y'+y+v,r.S().m[r.S().i]===a.slice(0,3));
+  for(const d of a.slice(3)){r.key(K[scr(d,y)]);r.run(290,290)}ok('win y'+y+v,!r.$('win').hidden&&!r.errs.length);if(v===2){r.run(1500);r.shot('won'+y)}}
+ r=boot();r.run(50);r.$('left').click();r.run(200);r.shot('turning');r.$('left').click();r.run(600);{const w=r.W.localStorage.getItem('rolling-hedgehogs-3');ok('left twice',r.S().y===2);r=boot({store:{'rolling-hedgehogs-3':w}});r.run(50);ok('yaw kept',r.S().y===2);r.$('left').click();r.run(600);r.$('left').click();r.run(600);r.$('left').click();r.run(600);ok('left wraps',r.S().y===3&&!r.errs.length)}
+ r=boot({store:{'rolling-hedgehogs-3':'{"y":7}'}});r.run(50);r.$('right').click();r.run(500);ok('bad yaw',r.S().y===1);
  // 빠른 연속 입력
  r=boot();r.run(50);for(const d of s){r.key(K[d])}r.run(1500);ok('queued keys',!r.$('win').hidden||s.length>3);ok('no errors',!g.errs.length&&!r.errs.length);
  console.log('pass',pass,'fail',fail);

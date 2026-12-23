@@ -3,27 +3,27 @@
 const $=id=>document.getElementById(id);
 const START=SIZES.map((_,l)=>SIZES.slice(0,l).reduce((a,b)=>a+b,0)), levelOf=i=>START.filter(a=>a<=i).length-1;
 const TX={
- ko:{title:'데굴데굴 고슴도치',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',on:'소리 켜짐',off:'소리 꺼짐',view:'시점',views:['기본','탑뷰','쿼터뷰'],
+ ko:{title:'데굴데굴 고슴도치',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',on:'소리 켜짐',off:'소리 꺼짐',view:'시점',views:['기본','탑뷰','쿼터뷰'],left:'왼쪽',right:'오른쪽',leftA:'시점을 왼쪽으로 90도 회전',rightA:'시점을 오른쪽으로 90도 회전',
   name:(l,n)=>`${l}단계 ${n}번`,level:l=>`${l}단계`,solved:'푼 문제',
-  tip:['고슴도치를 밀어서 굴리세요. 위쪽 낮은 울타리 밖에서 엄마가 기다립니다.','오소리가 있는 칸에는 놓을 수 없습니다.','오소리를 다리 사이에 두고 지나갈 수 있습니다.'],
+  tip:['고슴도치를 밀어서 굴리세요. 낮은 울타리 밖에서 엄마가 기다립니다.','오소리가 있는 칸에는 놓을 수 없습니다.','오소리를 다리 사이에 두고 지나갈 수 있습니다.'],
   play:'밀거나 화살표를 눌러 굴리세요.',badger:'오소리가 있는 칸이라 굴릴 수 없습니다.',wall:'높은 울타리에 막혀 굴릴 수 없습니다.',hinted:'노란 화살표 방향으로 굴리세요.',
   win:'탈출 성공',done:n=>`푼 문제 ${n} / ${PUZZLES.length}`,
-  board:'게임 보드. 방향키로 고슴도치를 굴립니다.',how:[['목표','위쪽 낮은 울타리를 넘어 엄마에게 갑니다.'],['굴리기','민 방향으로 한 번 넘어갑니다.'],['오소리','칸이 겹치면 안 됩니다. 다리 사이는 됩니다.']]},
- en:{title:'Rolling Hedgehogs',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',on:'Sound on',off:'Sound off',view:'View',views:['Tilt','Top','Low'],
+  board:'게임 보드. 방향키로 고슴도치를 굴립니다.',how:[['목표','낮은 울타리를 넘어 엄마에게 갑니다.'],['굴리기','민 방향으로 한 번 넘어갑니다.'],['오소리','칸이 겹치면 안 됩니다. 다리 사이는 됩니다.']]},
+ en:{title:'Rolling Hedgehogs',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',on:'Sound on',off:'Sound off',view:'View',views:['Tilt','Top','Low'],left:'Left',right:'Right',leftA:'Rotate view left 90 degrees',rightA:'Rotate view right 90 degrees',
   name:(l,n)=>`Level ${l}, puzzle ${n}`,level:l=>`Level ${l}`,solved:'Solved',
-  tip:['Push the hedgehogs to roll them. Mom is waiting past the low hedge at the top.','You can’t land on a badger.','You can pass with a badger between the legs.'],
+  tip:['Push the hedgehogs to roll them. Mom is waiting past the low hedge.','You can’t land on a badger.','You can pass with a badger between the legs.'],
   play:'Push, or tap an arrow, to roll.',badger:'A badger is on that spot.',wall:'The high hedge is in the way.',hinted:'Roll in the direction of the yellow arrow.',
   win:'Escaped',done:n=>`Solved ${n} / ${PUZZLES.length}`,
   board:'Game board. Roll the hedgehogs with the arrow keys.',how:[['Goal','Get over the low hedge to Mom.'],['Roll','The piece tips over once, the way you push.'],['Badgers','Never land on one. Between the legs is fine.']]}
 };
 const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // 저장: i 현재 문제, m 풀던 기록, s 푼 문제. 문제 번호가 바뀌어도 기록이 유지되도록 문제 내용(id)으로 저장한다
-const KEY='rolling-hedgehogs-3';let S={i:0,m:{},s:{},snd:1,lang:'',v:0};
-const numbered=(o,at)=>{const map=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[at(k),v]).filter(([k])=>k>=0));return {i:Math.max(0,at(o.i)??0),m:map(o.m),s:map(o.s),snd:o.snd??1,lang:o.lang,v:o.v}};
+const KEY='rolling-hedgehogs-3';let S={i:0,m:{},s:{},snd:1,lang:'',v:0,y:0};
+const numbered=(o,at)=>{const map=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[at(k),v]).filter(([k])=>k>=0));return {i:Math.max(0,at(o.i)??0),m:map(o.m),s:map(o.s),snd:o.snd??1,lang:o.lang,v:o.v,y:o.y}};
 try{const read=k=>{const o=JSON.parse(localStorage.getItem(k));return o&&typeof o==='object'?o:null},no=new Map(PUZZLES.map((p,i)=>[p.id,i]));let o;
   if(o=read(KEY))S=numbered(o,k=>no.get(k)??-1);else if(o=read('rolling-hedgehogs-2'))S=numbered(o,k=>OLD300[k]??-1);else if(o=read('rolling-hedgehogs-1'))S=numbered(o,k=>OLD60[k]??-1);
 }catch(e){}
-if(!PUZZLES[S.i])S.i=0;if(!PITCH[S.v])S.v=0;if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
+if(!PUZZLES[S.i])S.i=0;if(!PITCH[S.v])S.v=0;if(![0,1,2,3].includes(S.y))S.y=0;if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
 const save=()=>{const ids=m=>Object.fromEntries(Object.entries(m).filter(([,v])=>v).map(([k,v])=>[PUZZLES[k].id,v]));try{localStorage.setItem(KEY,JSON.stringify({...S,i:PUZZLES[S.i].id,m:ids(S.m),s:ids(S.s)}))}catch(e){}};
 const t=()=>TX[S.lang], calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 
@@ -46,17 +46,18 @@ let ac;const tone=(f,to,len,vol,type='sine',at=0)=>{if(!S.snd)return;try{ac=ac||
   const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,T);o.frequency.exponentialRampToValueAtTime(to,T+len);g.gain.setValueAtTime(vol,T);g.gain.exponentialRampToValueAtTime(.001,T+len);o.connect(g).connect(ac.destination);o.start(T);o.stop(T+len)}catch(e){}};
 const sound={roll(){tone(190,85,.13,.35);tone(130,60,.12,.3,'triangle',.05)},bump(){tone(150,95,.18,.22,'square')},win(){[523,659,784,1047].forEach((f,i)=>tone(f,f*1.003,.32,.22,'triangle',i*.11))}};
 
-// 화면
+// 화면. S.v 내려다보는 각도, S.y 보드를 시계 방향으로 90도 돌린 횟수
+const RING='URDL', toBoard=d=>RING[(RING.indexOf(d)+4-S.y)%4];      // 화면에서 본 방향을 보드 방향으로
 let tab=0;const cv=$('cv'),g=cv.getContext('2d');let view,cache={},due=0,cam=null;   // cam: 시점이 바뀌는 중
 function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const r=Math.min(3,window.devicePixelRatio||1);
-  cv.width=Math.round(w*r);cv.height=Math.round(h*r);cam=null;view=makeView(w,h,FULL,PITCH[S.v]);view.r=r;
-  cache={};for(const [k,f] of [['back',garden],['far',farHedge],['near',nearHedge]]){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const q=c.getContext('2d');q.scale(r,r);f(q,view);cache[k]=()=>g.drawImage(c,0,0,view.w,view.h)}
+  cv.width=Math.round(w*r);cv.height=Math.round(h*r);cam=null;const yaw=S.y*Math.PI/2;view=makeView(w,h,full(yaw),PITCH[S.v],yaw);view.r=r;view.phi=PITCH[S.v];
+  cache={};for(const [k,f] of Object.entries(LAYERS)){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const q=c.getContext('2d');q.scale(r,r);f(q,view);cache[k]=()=>g.drawImage(c,0,0,view.w,view.h)}
   paint();
 }
 function paint(){if(!due)due=requestAnimationFrame(frame)}
 function frame(now){
   due=0;if(!view)return;let d=null,q=0;
-  if(cam){const k=Math.min(1,Math.max(0,(now-cam.t0)/420));if(k>=1)resize();else{const r=view.r,to=PITCH[S.v];view=makeView(view.w,view.h,FULL,cam.from+(to-cam.from)*ease(k));view.phi=cam.from+(to-cam.from)*ease(k);view.r=r}}
+  if(cam){const k=Math.min(1,Math.max(0,(now-cam.t0)/420));if(k>=1)resize();else{const r=view.r,e=ease(k),phi=cam.phi+(PITCH[S.v]-cam.phi)*e,yaw=cam.yaw+(cam.to-cam.yaw)*e;view=makeView(view.w,view.h,full(yaw),phi,yaw);view.phi=phi;view.r=r}}
   if(anim){const k=anim.ms?Math.min(1,Math.max(0,(now-anim.t0)/anim.ms)):1;
     d=anim.d;q=anim.f(k);if(k>=1){const e=anim.end;anim=null;d=null;q=0;e&&e();if(!anim&&wait){const w=wait;wait=null;queue=[];w()}else if(!anim&&queue.length&&!won(cells))move(queue.shift());if(anim){d=anim.d;q=anim.f(0)}}}
   else if(drag&&drag.d){d=drag.d;q=drag.q}
@@ -64,7 +65,7 @@ function frame(now){
   if(over){st.mood='happy';st.hearts=calm()?1:Math.min(1,(now-winAt)/1300);st.mom.wave=calm()?0:Math.sin((now-winAt)/110)*.28*(1-st.hearts)}
   else if(mark&&!mark.ok)st.mood='bump';else if(d&&q>.12)st.mood='roll';
   else if(idle){const k=now-idle.t;if(k<170)st.blink=idle.n%3;if(k>500&&k<670)st.mom.mood='blink';st.mom.wave=Math.sin(k/120)*.3*Math.max(0,1-k/1300);if(k>1300)idle=null}
-  if(!anim&&!drag&&!over){st.arrows={};for(const k in DIR)if(free(k))st.arrows[k]=hint===k?'hint':'on';if(hint&&!mark)st.mark={cells:landing(hint),ok:true};st.pulse=calm()?1.57:now/170}
+  if(!anim&&!drag&&!over&&!cam){st.arrows={};for(const k in DIR)if(free(k))st.arrows[k]=hint===k?'hint':'on';if(hint&&!mark)st.mark={cells:landing(hint),ok:true};st.pulse=calm()?1.57:now/170}
   g.setTransform(view.r,0,0,view.r,0,0);g.clearRect(0,0,view.w,view.h);drawScene(g,view,st,cam?null:cache);
   if(anim||cam||idle||(over&&!calm()&&now-winAt<1400)||(hint&&!calm()&&!drag&&!over))paint();
 }
@@ -101,23 +102,25 @@ function finish(){winAt=performance.now();
 
 // 입력: 밀기(끌기)와 화살표 누르기
 const local=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{if(won(cells)||e.button||drag)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,p:local(e),t:performance.now(),d:null,q:0}});
+cv.addEventListener('pointerdown',e=>{if(won(cells)||e.button||drag)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,p:local(e),t:performance.now(),d:null,s:null,q:0}});
 cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const [x,y]=local(e),dx=x-drag.p[0],dy=y-drag.p[1],far=Math.max(Math.abs(dx),Math.abs(dy));
-  if(!drag.d||far<14){drag.d=far<7?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U');if(!anim)mark=null}
-  if(drag.d){const [vx,vy]=DIR[drag.d],k=Math.max(0,Math.min(1,(dx*vx+dy*vy)/(view.k*1.9)));drag.ok=free(drag.d);drag.k=k;if(anim){drag.q=0;return}drag.q=drag.ok?k*1.5:Math.min(.3,k*.6);mark={cells:landing(drag.d),ok:drag.ok}}paint()});
+  if(!drag.d||far<14){drag.s=far<7?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U');drag.d=drag.s&&toBoard(drag.s);if(!anim)mark=null}
+  if(drag.d){const [vx,vy]=DIR[drag.s],k=Math.max(0,Math.min(1,(dx*vx+dy*vy)/(view.k*1.9)));drag.ok=free(drag.d);drag.k=k;if(anim){drag.q=0;return}drag.q=drag.ok?k*1.5:Math.min(.3,k*.6);mark={cells:landing(drag.d),ok:drag.ok}}paint()});
 const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const w=drag;drag=null;if(!anim)mark=null;if(anim){if(e.type!=='pointercancel'&&w.d&&w.k>.1)move(w.d);return}if(e.type==='pointercancel'){w.q?play(w.d,w.q,0,120):paint();return}
   if(w.d){const quick=performance.now()-w.t<260;if(w.k>.36||(quick&&w.k>.1))move(w.d,w.q);else play(w.d,w.q,0,120);return}
-  const [x,y]=w.p,b=pieceBox(view,posed().balls),out={L:b[0]-x,R:x-b[2],U:b[1]-y,D:y-b[3]};const d=Object.keys(out).sort((p,q)=>out[q]-out[p])[0];if(out[d]>0)move(d);else paint()};
+  const [x,y]=w.p,b=pieceBox(view,posed().balls),out={L:b[0]-x,R:x-b[2],U:b[1]-y,D:y-b[3]};const d=Object.keys(out).sort((p,q)=>out[q]-out[p])[0];if(out[d]>0)move(toBoard(d));else paint()};
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 document.addEventListener('keydown',e=>{if($('list').open)return;const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
-  if(d&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!drag)move(d)}else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
+  if(d&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!drag)move(toBoard(d))}else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
 $('undo').onclick=undo;$('reset').onclick=()=>load(S.i);$('again').onclick=()=>load(S.i);
 const help=()=>{if(anim){wait=help;return}if(won(cells))return;hint=solve(cells,P.bad)[0];say('hinted');save();paint()};$('hint').onclick=help;
 $('go').onclick=$('next').onclick=()=>{if(S.i<PUZZLES.length-1)load(S.i+1,true)};$('prev').onclick=()=>{if(S.i)load(S.i-1,true)};
 $('open').onclick=()=>{tab=levelOf(S.i);list();$('list').showModal();const c=$('lv').querySelector('[aria-current]');c&&c.scrollIntoView&&c.scrollIntoView({block:'center'})};
 $('shut').onclick=()=>$('list').close();$('list').onclick=e=>{if(e.target===$('list'))$('list').close()};
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('list').close();load(+b.dataset.i,true)}};
-$('view').onclick=()=>{const from=cam&&view.phi||PITCH[S.v];S.v=(S.v+1)%PITCH.length;save();words();if(calm())resize();else{cam={from,t0:performance.now()};paint()}};
+function look(v,turn){                         // 시점 바꾸기. turn: 1 오른쪽, -1 왼쪽으로 90도
+  const phi=view.phi,yaw=view.yaw,to=(cam?cam.to:yaw)+turn*Math.PI/2;if(drag)return;S.v=v;S.y=(S.y+turn+4)%4;save();words();if(calm())resize();else{cam={phi,yaw,to,t0:performance.now()};paint()}}
+$('view').onclick=()=>look((S.v+1)%PITCH.length,0);$('left').onclick=()=>look(S.v,-1);$('right').onclick=()=>look(S.v,1);
 $('snd').onclick=()=>{S.snd=S.snd?0:1;save();words();if(S.snd)sound.roll()};$('lang').onclick=()=>{S.lang=S.lang==='ko'?'en':'ko';save();words()};
 const solved=()=>Object.keys(S.s).length;
 function list(){$('sum').textContent=t().done(solved());
@@ -136,7 +139,7 @@ function how(){$('how').innerHTML=t().how.map(([h,p],i)=>`<li><canvas id="h${i}"
 function words(){const x=t();$('count').innerHTML=icon('ok')+`<span>${x.solved}</span>`;document.documentElement.lang=S.lang;$('title').textContent=x.title;cv.setAttribute('aria-label',x.board);
   for(const [id,ic] of [['undo','undo'],['reset','reset'],['hint','hint'],['open','list']])$(id).innerHTML=icon(ic)+`<span>${x[id==='open'?'list':id]}</span>`;
   $('snd').innerHTML=icon(S.snd?'on':'off');$('snd').setAttribute('aria-label',S.snd?x.on:x.off);$('snd').title=S.snd?x.on:x.off;$('snd').setAttribute('aria-pressed',!!S.snd);
-  $('view').innerHTML=icon('view')+`<span>${x.views[S.v]}</span>`;$('view').setAttribute('aria-label',`${x.view}: ${x.views[S.v]}`);$('view').title=x.view;
+  $('view').innerHTML=icon('view')+`<span>${x.views[S.v]}</span>`;$('view').setAttribute('aria-label',`${x.view}: ${x.views[S.v]}`);$('view').title=x.view;$('left').innerHTML=icon('left')+`<span>${x.left}</span>`;$('right').innerHTML=`<span>${x.right}</span>`+icon('right');for(const k of ['left','right']){$(k).setAttribute('aria-label',x[k+'A']);$(k).title=x[k+'A']}
   $('lang').innerHTML=icon('globe')+`<span>${x.lang}</span>`;for(const id of ['prev','next'])$(id).setAttribute('aria-label',x[id]);
   $('go').innerHTML=`<span>${x.next}</span>`+icon('next');$('again').innerHTML=icon('reset')+`<span>${x.again}</span>`;$('lt').textContent=x.list;$('shut').setAttribute('aria-label',x.close);
   $('name').textContent=x.name(levelOf(S.i)+1,S.i-START[levelOf(S.i)]+1);say(tipKey);info();how();if($('list').open)list();
