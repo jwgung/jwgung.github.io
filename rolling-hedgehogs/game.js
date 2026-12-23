@@ -49,7 +49,7 @@ const sound={roll(){tone(190,85,.13,.35);tone(130,60,.12,.3,'triangle',.05)},bum
 // 화면. S.v 내려다보는 각도, S.y 보드를 시계 방향으로 90도 돌린 횟수
 const RING='URDL', toBoard=d=>RING[(RING.indexOf(d)+4-S.y)%4];      // 화면에서 본 방향을 보드 방향으로
 let tab=0;const cv=$('cv'),g=cv.getContext('2d');let view,cache={},due=0,cam=null;   // cam: 시점이 바뀌는 중
-function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const r=Math.min(3,window.devicePixelRatio||1);
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const r=Math.min(2,window.devicePixelRatio||1);
   cv.width=Math.round(w*r);cv.height=Math.round(h*r);cam=null;const yaw=S.y*Math.PI/2;view=makeView(w,h,full(yaw),PITCH[S.v],yaw);view.r=r;view.phi=PITCH[S.v];
   cache={};for(const [k,f] of Object.entries(LAYERS)){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const q=c.getContext('2d');q.scale(r,r);f(q,view);cache[k]=()=>g.drawImage(c,0,0,view.w,view.h)}
   paint();
